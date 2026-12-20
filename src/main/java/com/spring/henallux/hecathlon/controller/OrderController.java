@@ -124,8 +124,7 @@ public class OrderController {
                           @ModelAttribute(Constants.CART) Cart cart,
                           @SessionAttribute(name = Constants.DELIVERY, required = false) DeliveryForm delivery,
                           @RequestParam(defaultValue = "false") boolean acceptTerms,
-                          @AuthenticationPrincipal User user,
-                          SessionStatus sessionStatus) {
+                          @AuthenticationPrincipal User user) {
         if (cart.isEmpty()) {
             return "redirect:/panier";
         }
@@ -138,60 +137,44 @@ public class OrderController {
             return "checkout-review";
         }
         Order order = orderService.placeOrder(user.getUsername(), cart, delivery);
-        sessionStatus.setComplete();
-        return "redirect:/commande/" + order.getId() + "/paiement";
-    }
-
-    @GetMapping("/{orderId}/paiement")
-    public String payment(Model model, @PathVariable Long orderId, @AuthenticationPrincipal User user) {
-        Order order = findOrder(orderId, user);
-        if (order.getStatus().isPaid()) {
-            return "redirect:/commande/confirmation/" + orderId;
-        }
-        model.addAttribute("title", "Hecathlon");
-        model.addAttribute("order", order);
-        return "checkout-payment";
-    }
-
-    @PostMapping("/{orderId}/paiement")
-    public String pay(@PathVariable Long orderId, @AuthenticationPrincipal User user) {
-        Order order = findOrder(orderId, user);
-        if (order.getStatus().isPaid()) {
-            return "redirect:/commande/confirmation/" + orderId;
-        }
-        String base = ServletUriComponentsBuilder.fromCurrentContextPath().path("/commande/" + orderId + "/paiement").toUriString();
+        String base = ServletUriComponentsBuilder.fromCurrentContextPath().path("/commande/" + order.getId() + "/paiement").toUriString();
         try {
             return "redirect:" + orderService.startPayment(order, base + "/retour", base + "/annulation");
         } catch (PaymentException e) {
-            return "redirect:/commande/" + orderId + "/paiement?indisponible";
+            return "redirect:/commande/recapitulatif?indisponible";
         }
     }
 
     @GetMapping("/{orderId}/paiement/retour")
     public String paymentReturn(@PathVariable Long orderId,
                                 @RequestParam(name = "token", required = false) String paymentId,
-                                @AuthenticationPrincipal User user) {
+                                @AuthenticationPrincipal User user,
+                                SessionStatus sessionStatus) {
         Order order = findOrder(orderId, user);
+        if (order.getStatus().isPaid()) {
+            return "redirect:/commande/confirmation/" + orderId;
+        }
         try {
             if (orderService.completePayment(order, paymentId)) {
+                sessionStatus.setComplete(); // le panier n'est vidé qu'une fois la commande payée
                 return "redirect:/commande/confirmation/" + orderId;
             }
         } catch (PaymentException e) {
-            return "redirect:/commande/" + orderId + "/paiement?echec";
+            return "redirect:/commande/recapitulatif?echec";
         }
-        return "redirect:/commande/" + orderId + "/paiement?echec";
+        return "redirect:/commande/recapitulatif?echec";
     }
 
     @GetMapping("/{orderId}/paiement/annulation")
-    public String paymentCancelled(@PathVariable Long orderId) {
-        return "redirect:/commande/" + orderId + "/paiement?annule";
+    public String paymentCancelled() {
+        return "redirect:/commande/recapitulatif?annule";
     }
 
     @GetMapping("/confirmation/{orderId}")
     public String confirmation(Model model, @PathVariable Long orderId, @AuthenticationPrincipal User user) {
         Order order = findOrder(orderId, user);
         if (!order.getStatus().isPaid()) {
-            return "redirect:/commande/" + orderId + "/paiement";
+            return "redirect:/commande/recapitulatif";
         }
         model.addAttribute("title", "Hecathlon");
         model.addAttribute("order", order);

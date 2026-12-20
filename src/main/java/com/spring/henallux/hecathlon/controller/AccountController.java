@@ -88,6 +88,7 @@ public class AccountController {
     @GetMapping("/commandes/{orderId}")
     public String order(Model model, @PathVariable Long orderId, @AuthenticationPrincipal User principal) {
         Order order = orderService.findForCustomer(orderId, principal.getUsername())
+                .filter(found -> found.getStatus().isPaid())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("order", order);
         model.addAttribute("statuses", OrderStatus.TRACKING_STEPS);

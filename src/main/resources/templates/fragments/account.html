@@ -50,15 +50,13 @@
             <p class="order-card-title">
                 <th:block th:each="line, st : ${o.lines}" th:if="${st.index < 3}"><th:block th:text="${line.productName}">Produit</th:block><th:block th:unless="${st.last or st.index == 2}">, </th:block></th:block><th:block th:if="${o.lines.size() > 3}" th:text="' ' + #{account.andMore(${o.lines.size() - 3})}"></th:block>
             </p>
-            <small class="accent" th:unless="${o.status.paid}" th:text="#{account.awaitingPayment}">En attente de paiement</small>
-            <small class="accent" th:if="${o.status.paid and o.status.inProgress}"
+            <small class="accent" th:if="${o.status.inProgress}"
                    th:text="#{${'account.expected.' + mode}(${#temporals.format(o.expectedDeliveryDate, 'd MMMM')})}">Livraison prévue le</small>
             <small class="free" th:unless="${o.status.inProgress}"
                    th:text="#{${'account.done.' + mode}(${#temporals.format(o.statusDate ?: o.date, 'd MMMM')})}">Livrée le</small>
             <small class="muted" th:text="#{${'checkout.mode.' + mode}} + ' · ' + ${o.firstName} + ' ' + ${o.lastName}">Mode · Nom</small>
         </div>
-        <a class="btn btn-primary" th:unless="${o.status.paid}" th:href="@{/commande/{id}/paiement(id=${o.id})}" th:text="#{account.pay}">Payer</a>
-        <a class="btn btn-outline" th:if="${o.status.paid}" th:href="@{/compte/commandes/{id}(id=${o.id})}"
+        <a class="btn btn-outline" th:href="@{/compte/commandes/{id}(id=${o.id})}"
            th:text="${o.status.inProgress} ? #{account.track} : #{account.details}">Voir le détail</a>
     </div>
 </article>

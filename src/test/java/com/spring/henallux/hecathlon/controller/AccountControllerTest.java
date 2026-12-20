@@ -12,6 +12,7 @@ import com.spring.henallux.hecathlon.model.OrderStatus;
 import com.spring.henallux.hecathlon.model.User;
 import com.spring.henallux.hecathlon.services.AccountService;
 import com.spring.henallux.hecathlon.services.OrderService;
+import com.spring.henallux.hecathlon.services.ProductService;
 import com.spring.henallux.hecathlon.services.SportService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,6 +51,9 @@ class AccountControllerTest {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @MockitoBean
+    private ProductService productService;
 
     @MockitoBean
     private UserDataAccess userDataAccess;
@@ -136,12 +140,10 @@ class AccountControllerTest {
     }
 
     @Test
-    void unpaidOrderOffersToPay() throws Exception {
-        when(orderService.findByCustomer("alex@example.com")).thenReturn(List.of(order(3, OrderStatus.PENDING_PAYMENT)));
+    void unpaidOrderIsNotShown() throws Exception {
+        when(orderService.findForCustomer(3L, "alex@example.com")).thenReturn(Optional.of(order(3, OrderStatus.PENDING_PAYMENT)));
 
-        mockMvc.perform(get("/compte/commandes").with(user(customer)))
-                .andExpect(content().string(containsString("En attente de paiement")))
-                .andExpect(content().string(containsString("href=\"/commande/3/paiement\"")));
+        mockMvc.perform(get("/compte/commandes/3").with(user(customer))).andExpect(status().isNotFound());
     }
 
     @Test

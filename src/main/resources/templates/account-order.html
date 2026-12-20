@@ -37,17 +37,13 @@
                     <svg th:replace="~{fragments/icons.html :: __${home ? 'truck' : 'store'}__}"></svg>
                     <div>
                         <p class="kicker accent" th:text="#{${'order.status.' + mode + '.' + o.status}}">Statut</p>
-                        <h2 th:unless="${o.status.paid}" th:text="#{account.tracking.pending}">Votre commande attend son paiement.</h2>
-                        <h2 th:if="${o.status.paid and o.status.inProgress}"
+                        <h2 th:if="${o.status.inProgress}"
                             th:text="#{${'account.tracking.coming.' + mode}(${#temporals.format(o.expectedDeliveryDate, 'EEEE d MMMM')})}">Votre équipement arrive bientôt.</h2>
                         <h2 th:unless="${o.status.inProgress}"
                             th:text="#{${'account.tracking.done.' + mode}(${#temporals.format(o.statusDate ?: o.date, 'EEEE d MMMM')})}">Commande livrée.</h2>
                     </div>
                 </div>
-                <form th:unless="${o.status.paid}" th:action="@{/commande/{id}/paiement(id=${o.id})}" method="post">
-                    <button class="btn btn-primary" type="submit" th:text="#{checkout.pay(${#numbers.formatDecimal(o.total, 1, 2, 'COMMA')})}">Payer</button>
-                </form>
-                <ol class="order-progress" th:if="${o.status.paid}">
+                <ol class="order-progress">
                     <li th:each="s : ${statuses}"
                         th:classappend="${s.step <= o.status.step} ? 'done'"
                         th:attrappend="aria-current=${s == o.status} ? 'step'">
@@ -95,8 +91,7 @@
                 <div class="account-box">
                     <h3 th:text="#{account.payment}">Paiement</h3>
                     <p>PayPal</p>
-                    <p class="free" th:if="${o.status.paid}" th:text="#{account.paidOn(${#numbers.formatDecimal(o.total, 1, 2, 'COMMA')}, ${#temporals.format(o.paidAt ?: o.date, 'd MMMM yyyy')})}">Paiement accepté</p>
-                    <p class="accent" th:unless="${o.status.paid}" th:text="#{account.awaitingPayment}">En attente de paiement</p>
+                    <p class="free" th:text="#{account.paidOn(${#numbers.formatDecimal(o.total, 1, 2, 'COMMA')}, ${#temporals.format(o.paidAt ?: o.date, 'd MMMM yyyy')})}">Paiement accepté</p>
                     <hr>
                     <h3 th:text="#{account.returns.title}">Un article ne vous convient pas ?</h3>
                     <p class="muted" th:text="#{account.returns.text}">Retour gratuit pendant 30 jours.</p>

@@ -1,5 +1,6 @@
 package com.spring.henallux.hecathlon.configuration;
 
+import com.spring.henallux.hecathlon.constants.Constants;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -43,6 +44,7 @@ public class WebSecurityConfiguration {
 				.logout(logout -> logout
 						.logoutUrl("/logout")
 						.logoutSuccessUrl("/")
+						.deleteCookies(Constants.CART_COOKIE)
 						.permitAll()
 				);
 

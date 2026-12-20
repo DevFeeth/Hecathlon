@@ -13,11 +13,13 @@ import com.spring.henallux.hecathlon.model.OrderStatus;
 import com.spring.henallux.hecathlon.model.User;
 import com.spring.henallux.hecathlon.services.AccountService;
 import com.spring.henallux.hecathlon.services.OrderService;
+import com.spring.henallux.hecathlon.services.ProductService;
 import com.spring.henallux.hecathlon.services.SportService;
 import com.spring.henallux.hecathlon.services.payment.PaymentException;
 import com.spring.henallux.hecathlon.services.payment.PaymentGateway;
 import com.spring.henallux.hecathlon.services.payment.PaymentRedirect;
 import com.spring.henallux.hecathlon.services.payment.PaymentResult;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +50,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -57,6 +60,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class OrderControllerTest {
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private ProductService productService;
 
     @MockitoBean
     private OrderDataAccess orderDataAccess;
@@ -113,10 +119,15 @@ class OrderControllerTest {
         return request;
     }
 
-    private void placeOrder() throws Exception {
+    private void startPayment() throws Exception {
+        when(paymentGateway.createPayment(eq("HC000007"), eq(new BigDecimal("89.99")), anyString(), anyString()))
+                .thenReturn(new PaymentRedirect("PAYPAL-1", "https://paypal.test/approve?token=PAYPAL-1"));
         mockMvc.perform(homeDelivery()).andExpect(redirectedUrl("/commande/recapitulatif"));
-        mockMvc.perform(post("/commande/recapitulatif").with(csrf()).with(user(customer)).session(session).param("acceptTerms", "true"))
-                .andExpect(redirectedUrl("/commande/7/paiement"));
+        mockMvc.perform(confirm()).andExpect(redirectedUrl("https://paypal.test/approve?token=PAYPAL-1"));
+    }
+
+    private MockHttpServletRequestBuilder confirm() {
+        return post("/commande/recapitulatif").with(csrf()).with(user(customer)).session(session).param("acceptTerms", "true");
     }
 
     @Test
@@ -160,47 +171,41 @@ class OrderControllerTest {
     }
 
     @Test
-    void orderIsOnlySavedOnceConfirmedWithTheTerms() throws Exception {
+    void orderNeedsTheTermsThenGoesStraightToPayPal() throws Exception {
         mockMvc.perform(homeDelivery());
         mockMvc.perform(get("/commande/recapitulatif").with(user(customer)).session(session))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Confirmer ma commande (89,99 €)")));
+                .andExpect(content().string(containsString("Payer 89,99 € avec PayPal")));
 
         mockMvc.perform(post("/commande/recapitulatif").with(csrf()).with(user(customer)).session(session))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("termsError", true));
         verify(orderDataAccess, never()).save(any());
 
-        mockMvc.perform(post("/commande/recapitulatif").with(csrf()).with(user(customer)).session(session).param("acceptTerms", "true"))
-                .andExpect(redirectedUrl("/commande/7/paiement"));
+        startPayment();
 
+        verify(paymentGateway).createPayment(eq("HC000007"), eq(new BigDecimal("89.99")),
+                eq("http://localhost/commande/7/paiement/retour"), eq("http://localhost/commande/7/paiement/annulation"));
         Order order = stored.get();
         assertEquals(OrderStatus.PENDING_PAYMENT, order.getStatus());
         assertEquals("alex@example.com", order.getCustomerEmail());
         assertEquals(new BigDecimal("89.99"), order.getTotal());
         assertNull(order.getPaidAt());
-        assertNull(session.getAttribute(Constants.CART));
+        assertNotNull(session.getAttribute(Constants.CART));
     }
 
     @Test
-    void paymentGoesThroughPayPalAndConfirmsTheOrder() throws Exception {
-        placeOrder();
-        when(paymentGateway.createPayment(eq("HC000007"), eq(new BigDecimal("89.99")), anyString(), anyString()))
-                .thenReturn(new PaymentRedirect("PAYPAL-1", "https://paypal.test/approve?token=PAYPAL-1"));
+    void acceptedPaymentConfirmsTheOrderAndEmptiesTheCart() throws Exception {
+        startPayment();
         when(paymentGateway.capture("PAYPAL-1")).thenReturn(new PaymentResult(true, new BigDecimal("89.99"), "EUR"));
 
-        mockMvc.perform(get("/commande/7/paiement").with(user(customer)))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Payer 89,99 € avec PayPal")));
-        mockMvc.perform(post("/commande/7/paiement").with(csrf()).with(user(customer)))
-                .andExpect(redirectedUrl("https://paypal.test/approve?token=PAYPAL-1"));
-        verify(paymentGateway).createPayment(eq("HC000007"), eq(new BigDecimal("89.99")),
-                eq("http://localhost/commande/7/paiement/retour"), eq("http://localhost/commande/7/paiement/annulation"));
-
-        mockMvc.perform(get("/commande/7/paiement/retour").param("token", "PAYPAL-1").with(user(customer)))
-                .andExpect(redirectedUrl("/commande/confirmation/7"));
+        mockMvc.perform(get("/commande/7/paiement/retour").param("token", "PAYPAL-1").with(user(customer)).session(session)
+                        .cookie(new Cookie(Constants.CART_COOKIE, "x")))
+                .andExpect(redirectedUrl("/commande/confirmation/7"))
+                .andExpect(cookie().maxAge(Constants.CART_COOKIE, 0));
         assertEquals(OrderStatus.CONFIRMED, stored.get().getStatus());
         assertNotNull(stored.get().getPaidAt());
+        assertNull(session.getAttribute(Constants.CART));
 
         mockMvc.perform(get("/commande/confirmation/7").with(user(customer)))
                 .andExpect(status().isOk())
@@ -208,33 +213,46 @@ class OrderControllerTest {
     }
 
     @Test
-    void forgedPaymentReturnIsRefused() throws Exception {
-        placeOrder();
-        stored.get().setPaymentReference("PAYPAL-1");
+    void reopeningThePaymentReturnKeepsANewCart() throws Exception {
+        startPayment();
+        stored.get().setStatus(OrderStatus.CONFIRMED);
 
-        mockMvc.perform(get("/commande/7/paiement/retour").param("token", "AUTRE").with(user(customer)))
-                .andExpect(redirectedUrl("/commande/7/paiement?echec"));
-        verify(paymentGateway, never()).capture(anyString());
-
-        mockMvc.perform(get("/commande/confirmation/7").with(user(customer)))
-                .andExpect(redirectedUrl("/commande/7/paiement"));
+        mockMvc.perform(get("/commande/7/paiement/retour").param("token", "PAYPAL-1").with(user(customer)).session(session))
+                .andExpect(redirectedUrl("/commande/confirmation/7"));
+        assertNotNull(session.getAttribute(Constants.CART));
     }
 
     @Test
-    void cancelledOrUnavailablePaymentKeepsTheOrder() throws Exception {
-        placeOrder();
-        when(paymentGateway.createPayment(anyString(), any(), anyString(), anyString())).thenThrow(new PaymentException("off"));
+    void forgedPaymentReturnIsRefused() throws Exception {
+        startPayment();
 
-        mockMvc.perform(post("/commande/7/paiement").with(csrf()).with(user(customer)))
-                .andExpect(redirectedUrl("/commande/7/paiement?indisponible"));
-        mockMvc.perform(get("/commande/7/paiement/annulation").with(user(customer)))
-                .andExpect(redirectedUrl("/commande/7/paiement?annule"));
+        mockMvc.perform(get("/commande/7/paiement/retour").param("token", "AUTRE").with(user(customer)).session(session))
+                .andExpect(redirectedUrl("/commande/recapitulatif?echec"));
+        verify(paymentGateway, never()).capture(anyString());
+        assertNotNull(session.getAttribute(Constants.CART));
+
+        mockMvc.perform(get("/commande/confirmation/7").with(user(customer)).session(session))
+                .andExpect(redirectedUrl("/commande/recapitulatif"));
+    }
+
+    @Test
+    void cancelledOrUnavailablePaymentKeepsTheCart() throws Exception {
+        startPayment();
+        mockMvc.perform(get("/commande/7/paiement/annulation").with(user(customer)).session(session))
+                .andExpect(redirectedUrl("/commande/recapitulatif?annule"));
+        mockMvc.perform(get("/commande/recapitulatif").param("annule", "").with(user(customer)).session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Votre panier est conservé")));
+
+        when(paymentGateway.createPayment(anyString(), any(), anyString(), anyString())).thenThrow(new PaymentException("off"));
+        mockMvc.perform(confirm()).andExpect(redirectedUrl("/commande/recapitulatif?indisponible"));
         assertEquals(OrderStatus.PENDING_PAYMENT, stored.get().getStatus());
+        assertNotNull(session.getAttribute(Constants.CART));
     }
 
     @Test
     void ordersOfOtherCustomersAreNotFound() throws Exception {
-        mockMvc.perform(get("/commande/8/paiement").with(user(customer))).andExpect(status().isNotFound());
+        mockMvc.perform(get("/commande/8/paiement/retour").with(user(customer))).andExpect(status().isNotFound());
         mockMvc.perform(get("/commande/confirmation/8").with(user(customer))).andExpect(status().isNotFound());
     }
 }
