@@ -32,6 +32,6 @@ spring:
 hecathlon:
   paypal:
     base-url: https://api-m.sandbox.paypal.com
-    client-id: ${PAYPAL_CLIENT_ID:}
-    client-secret: ${PAYPAL_CLIENT_SECRET:}
+    client-id: ${PAYPAL_CLIENT_ID:AeqKkbUInlqVvYHdtwESpP8rN5tbgN4YVRl5q8C4TGTc6--xlMQHDG-DSAoKZT1e21woKi2V8pHMF_WI}
+    client-secret: ${PAYPAL_CLIENT_SECRET:EBysvbe8-E6HRTsq3nZXRdHMDVpQaGJTB3Kx1nAS-duZNl5LF_1-hxQrsIsNVADMydSCAvb84OYGGriu}
   remember-me-key: ${REMEMBER_ME_KEY:6e8bec763786951bfd899e92803c30a8708dc5c44f51fcc775bfcb6a1248c781}
