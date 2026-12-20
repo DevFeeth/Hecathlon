@@ -19,10 +19,6 @@
 
     <section class="container cart">
         <div class="checkout-form">
-            <p class="alert alert-error" th:if="${param.annule != null}" th:text="#{checkout.payment.cancelled}">Paiement annulé.</p>
-            <p class="alert alert-error" th:if="${param.echec != null}" th:text="#{checkout.payment.failed}">Paiement refusé.</p>
-            <p class="alert alert-error" th:if="${param.indisponible != null}" th:text="#{checkout.payment.unavailable}">PayPal indisponible.</p>
-
             <div class="summary-box delivery-recap">
                 <svg th:replace="~{fragments/icons.html :: __${d.deliveryMode.name() == 'HOME' ? 'truck' : 'store'}__}"></svg>
                 <div>
@@ -63,7 +59,7 @@
                 <button class="btn btn-primary btn-block" type="submit"
                         th:text="#{checkout.pay(${#numbers.formatDecimal(total, 1, 2, 'COMMA')})}">Payer avec PayPal</button>
                 <small class="muted" th:text="#{checkout.payment.secure}">Vous allez être redirigé vers PayPal.</small>
-                <a class="link" th:href="@{/commande/livraison}" th:text="'← ' + #{checkout.editDelivery}">← Modifier la livraison</a>
+                <a class="btn btn-outline btn-block" th:href="@{/commande/livraison}" th:text="#{checkout.editDelivery}">Modifier la livraison</a>
             </form>
         </div>
 

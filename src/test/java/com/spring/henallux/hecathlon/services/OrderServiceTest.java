@@ -100,12 +100,12 @@ class OrderServiceTest {
     }
 
     @Test
-    void customersOnlySeePaidOrders() {
-        Order paid = pendingOrder("PAYPAL-1");
-        paid.setStatus(OrderStatus.CONFIRMED);
-        when(orderDataAccess.findByCustomerEmail("alex@example.com")).thenReturn(List.of(pendingOrder(null), paid));
+    void customersAlsoSeeTheirUnpaidOrders() {
+        Order unpaid = pendingOrder(null);
+        when(orderDataAccess.findByCustomerEmail("alex@example.com")).thenReturn(List.of(unpaid));
 
-        assertEquals(List.of(paid), orderService.findByCustomer("alex@example.com"));
+        assertEquals(List.of(unpaid), orderService.findByCustomer("alex@example.com"));
+        assertFalse(unpaid.getStatus().isInProgress());
     }
 
     @Test

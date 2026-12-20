@@ -191,21 +191,18 @@ class OrderControllerTest {
         assertEquals("alex@example.com", order.getCustomerEmail());
         assertEquals(new BigDecimal("89.99"), order.getTotal());
         assertNull(order.getPaidAt());
-        assertNotNull(session.getAttribute(Constants.CART));
+        assertNull(session.getAttribute(Constants.CART));
     }
 
     @Test
-    void acceptedPaymentConfirmsTheOrderAndEmptiesTheCart() throws Exception {
+    void acceptedPaymentConfirmsTheOrder() throws Exception {
         startPayment();
         when(paymentGateway.capture("PAYPAL-1")).thenReturn(new PaymentResult(true, new BigDecimal("89.99"), "EUR"));
 
-        mockMvc.perform(get("/commande/7/paiement/retour").param("token", "PAYPAL-1").with(user(customer)).session(session)
-                        .cookie(new Cookie(Constants.CART_COOKIE, "x")))
-                .andExpect(redirectedUrl("/commande/confirmation/7"))
-                .andExpect(cookie().maxAge(Constants.CART_COOKIE, 0));
+        mockMvc.perform(get("/commande/7/paiement/retour").param("token", "PAYPAL-1").with(user(customer)).session(session))
+                .andExpect(redirectedUrl("/commande/confirmation/7"));
         assertEquals(OrderStatus.CONFIRMED, stored.get().getStatus());
         assertNotNull(stored.get().getPaidAt());
-        assertNull(session.getAttribute(Constants.CART));
 
         mockMvc.perform(get("/commande/confirmation/7").with(user(customer)))
                 .andExpect(status().isOk())
@@ -213,13 +210,27 @@ class OrderControllerTest {
     }
 
     @Test
-    void reopeningThePaymentReturnKeepsANewCart() throws Exception {
+    void placingTheOrderDeletesTheCartCookie() throws Exception {
+        when(paymentGateway.createPayment(anyString(), any(), anyString(), anyString()))
+                .thenReturn(new PaymentRedirect("PAYPAL-1", "https://paypal.test/approve"));
+        mockMvc.perform(homeDelivery());
+
+        mockMvc.perform(confirm().cookie(new Cookie(Constants.CART_COOKIE, "x")))
+                .andExpect(redirectedUrl("https://paypal.test/approve"))
+                .andExpect(cookie().maxAge(Constants.CART_COOKIE, 0));
+    }
+
+    @Test
+    void payingAnOrderKeepsANewCart() throws Exception {
         startPayment();
-        stored.get().setStatus(OrderStatus.CONFIRMED);
+        Cart newCart = new Cart();
+        newCart.add(TestCatalog.pace500(), "43", 1);
+        session.setAttribute(Constants.CART, newCart);
+        when(paymentGateway.capture("PAYPAL-1")).thenReturn(new PaymentResult(true, new BigDecimal("89.99"), "EUR"));
 
         mockMvc.perform(get("/commande/7/paiement/retour").param("token", "PAYPAL-1").with(user(customer)).session(session))
                 .andExpect(redirectedUrl("/commande/confirmation/7"));
-        assertNotNull(session.getAttribute(Constants.CART));
+        assertEquals(1, ((Cart) session.getAttribute(Constants.CART)).getItemCount());
     }
 
     @Test
@@ -227,31 +238,45 @@ class OrderControllerTest {
         startPayment();
 
         mockMvc.perform(get("/commande/7/paiement/retour").param("token", "AUTRE").with(user(customer)).session(session))
-                .andExpect(redirectedUrl("/commande/recapitulatif?echec"));
+                .andExpect(redirectedUrl("/compte/commandes/7?echec"));
         verify(paymentGateway, never()).capture(anyString());
-        assertNotNull(session.getAttribute(Constants.CART));
 
         mockMvc.perform(get("/commande/confirmation/7").with(user(customer)).session(session))
-                .andExpect(redirectedUrl("/commande/recapitulatif"));
+                .andExpect(redirectedUrl("/compte/commandes/7"));
     }
 
     @Test
-    void cancelledOrUnavailablePaymentKeepsTheCart() throws Exception {
+    void unpaidOrderCanBePaidAgain() throws Exception {
         startPayment();
         mockMvc.perform(get("/commande/7/paiement/annulation").with(user(customer)).session(session))
-                .andExpect(redirectedUrl("/commande/recapitulatif?annule"));
-        mockMvc.perform(get("/commande/recapitulatif").param("annule", "").with(user(customer)).session(session))
-                .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Votre panier est conservé")));
+                .andExpect(redirectedUrl("/compte/commandes/7?annule"));
 
-        when(paymentGateway.createPayment(anyString(), any(), anyString(), anyString())).thenThrow(new PaymentException("off"));
-        mockMvc.perform(confirm()).andExpect(redirectedUrl("/commande/recapitulatif?indisponible"));
+        when(paymentGateway.createPayment(anyString(), any(), anyString(), anyString()))
+                .thenThrow(new PaymentException("off"))
+                .thenReturn(new PaymentRedirect("PAYPAL-2", "https://paypal.test/approve?token=PAYPAL-2"));
+        mockMvc.perform(payAgain(7)).andExpect(redirectedUrl("/compte/commandes/7?indisponible"));
         assertEquals(OrderStatus.PENDING_PAYMENT, stored.get().getStatus());
-        assertNotNull(session.getAttribute(Constants.CART));
+
+        mockMvc.perform(payAgain(7)).andExpect(redirectedUrl("https://paypal.test/approve?token=PAYPAL-2"));
+        assertEquals("PAYPAL-2", stored.get().getPaymentReference());
+    }
+
+    @Test
+    void paidOrderCannotBePaidAgain() throws Exception {
+        startPayment();
+        stored.get().setStatus(OrderStatus.CONFIRMED);
+
+        mockMvc.perform(payAgain(7)).andExpect(redirectedUrl("/compte/commandes/7"));
+        verify(paymentGateway).createPayment(anyString(), any(), anyString(), anyString());
+    }
+
+    private MockHttpServletRequestBuilder payAgain(long orderId) {
+        return post("/commande/" + orderId + "/paiement").with(csrf()).with(user(customer)).session(session);
     }
 
     @Test
     void ordersOfOtherCustomersAreNotFound() throws Exception {
+        mockMvc.perform(payAgain(8)).andExpect(status().isNotFound());
         mockMvc.perform(get("/commande/8/paiement/retour").with(user(customer))).andExpect(status().isNotFound());
         mockMvc.perform(get("/commande/confirmation/8").with(user(customer))).andExpect(status().isNotFound());
     }

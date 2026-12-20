@@ -16,10 +16,18 @@
             <a sec:authorize="!isAuthenticated()" th:href="@{/login}">
                 <svg th:replace="~{fragments/icons.html :: user}"></svg><span th:text="#{header.login}">Se connecter</span>
             </a>
+            <a sec:authorize="!isAuthenticated()" th:href="@{/inscription}">
+                <svg th:replace="~{fragments/icons.html :: user-plus}"></svg><span th:text="#{header.register}">S'inscrire</span>
+            </a>
             <a sec:authorize="isAuthenticated()" th:href="@{/compte}">
                 <svg th:replace="~{fragments/icons.html :: user}"></svg>
-                <span th:text="${#authentication.principal.firstName}">Prénom</span>
+                <span th:text="#{account.hello(${#authentication.principal.firstName})}">Bonjour Prénom</span>
             </a>
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+                <button class="logout" type="submit">
+                    <svg th:replace="~{fragments/icons.html :: power}"></svg><span th:text="#{header.logout}">Déconnexion</span>
+                </button>
+            </form>
 
             <a th:href="@{/panier}"><svg th:replace="~{fragments/icons.html :: bag}"></svg><span th:text="#{header.cart(${session.cart != null ? session.cart.itemCount : 0})}">Panier (0)</span></a>
 

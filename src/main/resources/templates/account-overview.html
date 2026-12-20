@@ -29,7 +29,7 @@
 
             <div class="section-head">
                 <h2 th:text="#{account.lastOrder}">Ma dernière commande</h2>
-                <a class="link" th:unless="${orders.empty}" th:href="@{/compte/commandes}" th:text="#{account.allOrders} + ' →'">Toutes mes commandes →</a>
+                <a class="link" th:unless="${orders.empty}" th:href="@{/compte/commandes}" th:text="#{account.allOrders}">Toutes mes commandes</a>
             </div>
             <th:block th:unless="${orders.empty}">
                 <article th:replace="~{fragments/account.html :: orderCard(${orders[0]})}"></article>

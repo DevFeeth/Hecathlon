@@ -88,7 +88,6 @@ public class AccountController {
     @GetMapping("/commandes/{orderId}")
     public String order(Model model, @PathVariable Long orderId, @AuthenticationPrincipal User principal) {
         Order order = orderService.findForCustomer(orderId, principal.getUsername())
-                .filter(found -> found.getStatus().isPaid())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("order", order);
         model.addAttribute("statuses", OrderStatus.TRACKING_STEPS);
@@ -157,7 +156,7 @@ public class AccountController {
 
     private void addKeyFigures(Model model, List<Order> orders) {
         int year = LocalDate.now().getYear();
-        model.addAttribute("ordersThisYear", orders.stream().filter(o -> o.getDate().getYear() == year).count());
+        model.addAttribute("ordersThisYear", orders.stream().filter(o -> o.getStatus().isPaid() && o.getDate().getYear() == year).count());
         model.addAttribute("inProgressCount", orders.stream().filter(o -> o.getStatus().isInProgress()).count());
         model.addAttribute("deliveredCount", orders.stream().filter(o -> o.getStatus() == OrderStatus.DELIVERED).count());
     }

@@ -107,11 +107,8 @@ public class OrderService {
         return true;
     }
 
-    // Une commande non payée est un paiement abandonné : le client ne la voit pas
     public List<Order> findByCustomer(String customerEmail) {
-        return orderDataAccess.findByCustomerEmail(customerEmail).stream()
-                .filter(order -> order.getStatus().isPaid())
-                .toList();
+        return orderDataAccess.findByCustomerEmail(customerEmail);
     }
 
     public Optional<Order> findForCustomer(Long id, String customerEmail) {

@@ -14,11 +14,13 @@ import com.spring.henallux.hecathlon.services.AccountService;
 import com.spring.henallux.hecathlon.services.OrderService;
 import com.spring.henallux.hecathlon.services.ProductService;
 import com.spring.henallux.hecathlon.services.SportService;
+import jakarta.servlet.RequestDispatcher;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -125,6 +127,20 @@ class AccountControllerTest {
     }
 
     @Test
+    void headerOffersLogoutOrSignUpOnEveryPage() throws Exception {
+        mockMvc.perform(get("/error").accept(MediaType.TEXT_HTML).requestAttr(RequestDispatcher.ERROR_STATUS_CODE, 404).with(user(customer)))
+                .andExpect(content().string(containsString("Page introuvable")))
+                .andExpect(content().string(containsString("<title>Hecathlon</title>")))
+                .andExpect(content().string(containsString("Bonjour Alex")))
+                .andExpect(content().string(containsString("action=\"/logout\"")))
+                .andExpect(content().string(not(containsString("href=\"/inscription\""))));
+        mockMvc.perform(get("/error").accept(MediaType.TEXT_HTML).requestAttr(RequestDispatcher.ERROR_STATUS_CODE, 500))
+                .andExpect(content().string(containsString("Une erreur est survenue")))
+                .andExpect(content().string(containsString("href=\"/inscription\"")))
+                .andExpect(content().string(not(containsString("action=\"/logout\""))));
+    }
+
+    @Test
     void ordersCanBeFilteredByStatus() throws Exception {
         when(orderService.findByCustomer("alex@example.com"))
                 .thenReturn(List.of(order(1, OrderStatus.CONFIRMED), order(2, OrderStatus.DELIVERED)));
@@ -140,10 +156,22 @@ class AccountControllerTest {
     }
 
     @Test
-    void unpaidOrderIsNotShown() throws Exception {
-        when(orderService.findForCustomer(3L, "alex@example.com")).thenReturn(Optional.of(order(3, OrderStatus.PENDING_PAYMENT)));
+    void unpaidOrderCanBePaidFromTheAccount() throws Exception {
+        Order unpaid = order(3, OrderStatus.PENDING_PAYMENT);
+        when(orderService.findForCustomer(3L, "alex@example.com")).thenReturn(Optional.of(unpaid));
+        when(orderService.findByCustomer("alex@example.com")).thenReturn(List.of(unpaid));
 
-        mockMvc.perform(get("/compte/commandes/3").with(user(customer))).andExpect(status().isNotFound());
+        for (String page : List.of("/compte", "/compte/commandes", "/compte/commandes/3")) {
+            mockMvc.perform(get(page).with(user(customer)))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("action=\"/commande/3/paiement\"")))
+                    .andExpect(content().string(containsString("Paiement en attente")))
+                    .andExpect(content().string(not(containsString("Livrée le"))));
+        }
+        mockMvc.perform(get("/compte/commandes/3").param("annule", "").with(user(customer)))
+                .andExpect(content().string(containsString("Vous avez annulé le paiement")));
+        mockMvc.perform(get("/compte/commandes").param("filtre", "en-cours").with(user(customer)))
+                .andExpect(content().string(not(containsString("HC000003"))));
     }
 
     @Test
@@ -154,6 +182,7 @@ class AccountControllerTest {
         mockMvc.perform(get("/compte/commandes/1").with(user(customer)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Expédiée")))
+                .andExpect(content().string(not(containsString("/commande/1/paiement"))))
                 .andExpect(content().string(containsString("Dans votre colis")));
         mockMvc.perform(get("/compte/commandes/2").with(user(customer)))
                 .andExpect(status().isNotFound());

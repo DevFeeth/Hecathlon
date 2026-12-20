@@ -13,7 +13,7 @@ public enum OrderStatus {
 
     public boolean isPaid() { return this != PENDING_PAYMENT; }
 
-    public boolean isInProgress() { return this != DELIVERED; }
+    public boolean isInProgress() { return isPaid() && this != DELIVERED; }
 
     public int getStep() { return ordinal(); }
 }
