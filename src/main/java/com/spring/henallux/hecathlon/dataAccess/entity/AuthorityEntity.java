@@ -1,10 +1,11 @@
 package com.spring.henallux.hecathlon.dataAccess.entity;
 
+import java.io.Serializable;
 import jakarta.persistence.*;
 
 @Entity
 @Table(name = "authority")
-public class AuthorityEntity {
+public class AuthorityEntity implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;

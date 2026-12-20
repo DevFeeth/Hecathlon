@@ -4,7 +4,7 @@ import com.spring.henallux.hecathlon.dataAccess.entity.UserEntity;
 import com.spring.henallux.hecathlon.dataAccess.repository.UserRepository;
 import com.spring.henallux.hecathlon.dataAccess.util.UserMapper;
 import com.spring.henallux.hecathlon.model.User;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +29,8 @@ public class UserDao implements UserDataAccess{
         UserEntity savedEntity = userRepository.save(entity);
         return userMapper.userEntityToUserModel(savedEntity);
     }
+
+    @Transactional(readOnly = true)
 
     @Override
     public User findByEmail(String email) {

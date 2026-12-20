@@ -1,5 +1,9 @@
 package com.spring.henallux.hecathlon.model;
 
+import org.owasp.html.HtmlPolicyBuilder;
+import org.owasp.html.PolicyFactory;
+import org.springframework.web.util.HtmlUtils;
+
 import java.util.List;
 
 public final class ValidationRules {
@@ -9,9 +13,15 @@ public final class ValidationRules {
     public static final String PASSWORD = "^(?=.*[A-Z])(?=.*[0-9]).*$";
     public static final List<String> COUNTRIES = List.of("Belgique", "France", "Luxembourg");
 
+    private static final PolicyFactory NO_HTML = new HtmlPolicyBuilder().toFactory();
+
     private ValidationRules() {}
 
     public static String withoutSeparators(String phone) {
         return phone == null ? null : phone.replaceAll("[\\s./()-]", "");
+    }
+
+    public static String sanitize(String input) {
+        return input == null ? null : HtmlUtils.htmlUnescape(NO_HTML.sanitize(input)).trim();
     }
 }

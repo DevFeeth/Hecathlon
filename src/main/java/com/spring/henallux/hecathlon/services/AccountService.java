@@ -1,6 +1,9 @@
 package com.spring.henallux.hecathlon.services;
 
+import com.spring.henallux.hecathlon.constants.Constants;
+import com.spring.henallux.hecathlon.dataAccess.dao.AuthorityDataAccess;
 import com.spring.henallux.hecathlon.dataAccess.dao.UserDataAccess;
+import com.spring.henallux.hecathlon.model.Authority;
 import com.spring.henallux.hecathlon.model.AddressForm;
 import com.spring.henallux.hecathlon.model.PasswordForm;
 import com.spring.henallux.hecathlon.model.ProfileForm;
@@ -12,15 +15,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class AccountService {
     private final UserDataAccess userDataAccess;
+    private final AuthorityDataAccess authorityDataAccess;
     private final PasswordEncoder passwordEncoder;
 
     @Autowired
-    public AccountService(UserDataAccess userDataAccess, PasswordEncoder passwordEncoder) {
+    public AccountService(UserDataAccess userDataAccess, AuthorityDataAccess authorityDataAccess, PasswordEncoder passwordEncoder) {
         this.userDataAccess = userDataAccess;
+        this.authorityDataAccess = authorityDataAccess;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -34,6 +40,14 @@ public class AccountService {
 
     public boolean isEmailTaken(String email) {
         return userDataAccess.findByEmail(email) != null;
+    }
+
+    private Authority customerRole() {
+        Authority role = authorityDataAccess.findByName(Constants.ROLE_USER);
+        if (role == null) {
+            throw new IllegalStateException("Missing authority: " + Constants.ROLE_USER);
+        }
+        return role;
     }
 
     public User register(RegistrationForm form) {
@@ -50,6 +64,7 @@ public class AccountService {
         user.setCountry(form.getCountry());
         user.setNewsletter(form.isNewsletter());
         user.setCreatedAt(LocalDate.now());
+        user.setAuthorities(List.of(customerRole()));
         return userDataAccess.save(user);
     }
 

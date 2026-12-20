@@ -17,12 +17,7 @@
             <span aria-hidden="true">/</span>
             <span aria-current="page" th:text="#{nav.allSports}">Tous les sports</span>
         </nav>
-        <p class="kicker accent" th:text="#{sports.kicker}">Votre prochaine passion commence ici</p>
         <h1 th:text="#{sports.title}">Tous les sports. Toutes les envies.</h1>
-        <div class="page-head-sub">
-            <p th:text="#{sports.text}">Tout l'équipement pour bouger à votre façon.</p>
-            <small th:text="#{sports.count(${#lists.size(sports)})}">3 sports à explorer</small>
-        </div>
     </section>
 
     <section class="container section">
@@ -36,18 +31,6 @@
                 <small><th:block th:each="t, st : ${typesBySport[sport.id]}"><span th:text="${t.getName(#locale.language)}">Catégorie</span><th:block th:unless="${st.last}"> · </th:block></th:block></small>
                 <small class="count" th:text="#{sports.articles(${articleCounts[sport.id] ?: 0})}">0 article</small>
             </a>
-        </div>
-    </section>
-
-    <section class="container section">
-        <div class="split-banner">
-            <div th:replace="~{fragments/fragments.html :: media('/images/sports/running-banner.jpg', 'running')}"></div>
-            <div class="split-banner-text">
-                <p class="kicker accent" th:text="#{sports.banner.kicker}">On est là pour vous</p>
-                <h2 th:text="#{sports.banner.title}">Un nouveau sport ? Le bon départ.</h2>
-                <p th:text="#{sports.banner.text}">Découvrez nos guides débutants.</p>
-                <a class="btn btn-primary" href="#" th:text="#{sports.banner.cta}">Trouver mon équipement</a>
-            </div>
         </div>
     </section>
 

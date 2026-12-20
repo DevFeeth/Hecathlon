@@ -1,8 +1,9 @@
 package com.spring.henallux.hecathlon.model;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 
-public class CartLine {
+public class CartLine implements Serializable {
     private final String key;
     private final Product product;
     private final String size;

@@ -3,7 +3,6 @@ package com.spring.henallux.hecathlon.controller;
 import com.spring.henallux.hecathlon.TestCatalog;
 import com.spring.henallux.hecathlon.configuration.MainConfiguration;
 import com.spring.henallux.hecathlon.configuration.WebSecurityConfiguration;
-import com.spring.henallux.hecathlon.services.ProductService;
 import com.spring.henallux.hecathlon.services.SportService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,12 +12,11 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.List;
-
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest({HomeController.class, AboutController.class})
@@ -30,24 +28,25 @@ class HomeControllerTest {
     @MockitoBean
     private SportService sportService;
 
-    @MockitoBean
-    private ProductService productService;
-
     @BeforeEach
     void setUp() {
         when(sportService.getSports()).thenReturn(TestCatalog.sports());
-        when(productService.getFeaturedProducts()).thenReturn(List.of(TestCatalog.pace500(), TestCatalog.match500()));
-        when(productService.getHighlightedProducts()).thenReturn(List.of(TestCatalog.pace500()));
     }
 
     @Test
-    void homePageShowsSportsFromTheDatabaseAndProducts() throws Exception {
+    void homePageShowsSportsFromTheDatabase() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Course à pied")))
-                .andExpect(content().string(containsString("Cyclisme")))
-                .andExpect(content().string(containsString("89,99 €")))
-                .andExpect(content().string(containsString("-18 %")));
+                .andExpect(content().string(containsString("Cyclisme")));
+    }
+
+    @Test
+    void pagesSendSecurityHeaders() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(header().string("Content-Security-Policy", containsString("script-src 'self'")))
+                .andExpect(header().string("X-Frame-Options", "SAMEORIGIN"))
+                .andExpect(content().string(containsString("/js/autosubmit.js")));
     }
 
     @Test
@@ -61,7 +60,6 @@ class HomeControllerTest {
     void everyPageLinksLoginSignUpAboutCatalogueAndCart() throws Exception {
         mockMvc.perform(get("/"))
                 .andExpect(content().string(containsString("href=\"/login\"")))
-                .andExpect(content().string(containsString("href=\"/login#inscription\"")))
                 .andExpect(content().string(containsString("href=\"/a-propos\"")))
                 .andExpect(content().string(containsString("href=\"/sports\"")))
                 .andExpect(content().string(containsString("href=\"/panier\"")))

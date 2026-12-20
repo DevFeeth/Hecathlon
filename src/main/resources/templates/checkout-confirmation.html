@@ -19,7 +19,6 @@
         <div class="confirmation-banner">
             <span class="confirmation-check" aria-hidden="true">✓</span>
             <h1 th:text="#{checkout.thanks(${o.firstName})}">Merci, votre commande est confirmée !</h1>
-            <p th:text="#{checkout.preparing}">Votre prochain défi est déjà en préparation.</p>
             <p class="confirmation-number"
                th:text="#{checkout.orderNumber(${o.number}, ${#temporals.format(o.date, 'd MMMM yyyy')})}">Commande n° HC000001</p>
         </div>
@@ -35,11 +34,6 @@
                 </div>
             </div>
 
-            <ol class="order-status">
-                <li class="done"><span th:text="#{checkout.status.confirmed}">1 · Confirmée</span><small th:text="#{checkout.status.confirmed.info}">Paiement accepté</small></li>
-                <li><span th:text="#{checkout.status.preparing}">2 · En préparation</span><small th:text="#{checkout.status.preparing.info}">Nous rassemblons vos articles</small></li>
-                <li><span th:text="#{checkout.status.shipping}">3 · En route</span><small th:text="#{checkout.status.shipping.info}">Bientôt chez vous</small></li>
-            </ol>
 
             <div class="order-boxes">
                 <div>

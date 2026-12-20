@@ -3,6 +3,7 @@ package com.spring.henallux.hecathlon.controller;
 import com.spring.henallux.hecathlon.TestCatalog;
 import com.spring.henallux.hecathlon.configuration.MainConfiguration;
 import com.spring.henallux.hecathlon.configuration.WebSecurityConfiguration;
+import com.spring.henallux.hecathlon.dataAccess.dao.AuthorityDataAccess;
 import com.spring.henallux.hecathlon.dataAccess.dao.UserDataAccess;
 import com.spring.henallux.hecathlon.model.DeliveryMode;
 import com.spring.henallux.hecathlon.model.Order;
@@ -52,6 +53,9 @@ class AccountControllerTest {
 
     @MockitoBean
     private UserDataAccess userDataAccess;
+
+    @MockitoBean
+    private AuthorityDataAccess authorityDataAccess;
 
     @MockitoBean
     private OrderService orderService;

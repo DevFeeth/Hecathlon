@@ -36,11 +36,11 @@ public class RegistrationForm {
     private boolean acceptTerms;
 
     public String getFirstName() { return firstName; }
-    public void setFirstName(String firstName) { this.firstName = firstName; }
+    public void setFirstName(String firstName) { this.firstName = ValidationRules.sanitize(firstName); }
     public String getLastName() { return lastName; }
-    public void setLastName(String lastName) { this.lastName = lastName; }
+    public void setLastName(String lastName) { this.lastName = ValidationRules.sanitize(lastName); }
     public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email == null ? null : email.trim().toLowerCase(Locale.ROOT); }
+    public void setEmail(String email) { this.email = email == null ? null : ValidationRules.sanitize(email).toLowerCase(Locale.ROOT); }
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
     public String getConfirmPassword() { return confirmPassword; }
@@ -48,13 +48,13 @@ public class RegistrationForm {
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = ValidationRules.withoutSeparators(phone); }
     public String getAddress() { return address; }
-    public void setAddress(String address) { this.address = address; }
+    public void setAddress(String address) { this.address = ValidationRules.sanitize(address); }
     public String getAddressComplement() { return addressComplement; }
-    public void setAddressComplement(String addressComplement) { this.addressComplement = addressComplement; }
+    public void setAddressComplement(String addressComplement) { this.addressComplement = ValidationRules.sanitize(addressComplement); }
     public String getPostalCode() { return postalCode; }
     public void setPostalCode(String postalCode) { this.postalCode = postalCode == null ? null : postalCode.trim(); }
     public String getCity() { return city; }
-    public void setCity(String city) { this.city = city; }
+    public void setCity(String city) { this.city = ValidationRules.sanitize(city); }
     public String getCountry() { return country; }
     public void setCountry(String country) { this.country = country; }
     public boolean isNewsletter() { return newsletter; }

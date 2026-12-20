@@ -1,10 +1,11 @@
 package com.spring.henallux.hecathlon.dataAccess.entity;
 
+import java.io.Serializable;
 import jakarta.persistence.*;
 
 @Entity
 @Table(name = "sport")
-public class SportEntity {
+public class SportEntity implements Serializable {
     @Id
     @Column(name = "id", length = 30)
     private String id;

@@ -1,5 +1,6 @@
 package com.spring.henallux.hecathlon.dataAccess.entity;
 
+import java.io.Serializable;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
@@ -8,7 +9,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "product")
-public class ProductEntity {
+public class ProductEntity implements Serializable {
     @Id
     @Column(name = "id", length = 40)
     private String id;
@@ -33,26 +34,11 @@ public class ProductEntity {
     @Column(name = "description", length = 1000)
     private String longDescription;
 
-    @Column(name = "rating", nullable = false)
-    private double rating;
-
-    @Column(name = "review_count", nullable = false)
-    private int reviewCount;
-
     @Column(name = "price", nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
 
     @Column(name = "old_price", precision = 10, scale = 2)
     private BigDecimal oldPrice;
-
-    @Column(name = "best_seller", nullable = false)
-    private boolean bestSeller;
-
-    @Column(name = "featured", nullable = false)
-    private boolean featured;
-
-    @Column(name = "highlighted", nullable = false)
-    private boolean highlighted;
 
     @Column(name = "image")
     private String image;
@@ -82,20 +68,10 @@ public class ProductEntity {
     public void setDescription(String description) { this.description = description; }
     public String getLongDescription() { return longDescription; }
     public void setLongDescription(String longDescription) { this.longDescription = longDescription; }
-    public double getRating() { return rating; }
-    public void setRating(double rating) { this.rating = rating; }
-    public int getReviewCount() { return reviewCount; }
-    public void setReviewCount(int reviewCount) { this.reviewCount = reviewCount; }
     public BigDecimal getPrice() { return price; }
     public void setPrice(BigDecimal price) { this.price = price; }
     public BigDecimal getOldPrice() { return oldPrice; }
     public void setOldPrice(BigDecimal oldPrice) { this.oldPrice = oldPrice; }
-    public boolean isBestSeller() { return bestSeller; }
-    public void setBestSeller(boolean bestSeller) { this.bestSeller = bestSeller; }
-    public boolean isFeatured() { return featured; }
-    public void setFeatured(boolean featured) { this.featured = featured; }
-    public boolean isHighlighted() { return highlighted; }
-    public void setHighlighted(boolean highlighted) { this.highlighted = highlighted; }
     public String getImage() { return image; }
     public void setImage(String image) { this.image = image; }
     public List<String> getSizes() { return sizes; }

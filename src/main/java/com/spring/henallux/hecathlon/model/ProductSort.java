@@ -5,8 +5,7 @@ import org.springframework.data.domain.Sort;
 public enum ProductSort {
     RELEVANCE(Sort.by("position")),
     PRICE_ASC(Sort.by("price").and(Sort.by("position"))),
-    PRICE_DESC(Sort.by(Sort.Direction.DESC, "price").and(Sort.by("position"))),
-    RATING(Sort.by(Sort.Direction.DESC, "rating").and(Sort.by("position")));
+    PRICE_DESC(Sort.by(Sort.Direction.DESC, "price").and(Sort.by("position")));
 
     private final Sort sort;
 

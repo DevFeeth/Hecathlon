@@ -15,8 +15,6 @@ import org.springframework.web.server.ResponseStatusException;
 @Controller
 @RequestMapping("/produits")
 public class ProductController {
-    private static final int RELATED_PRODUCTS = 4;
-
     private final ProductService productService;
     private final SportService sportService;
 
@@ -34,7 +32,6 @@ public class ProductController {
         model.addAttribute("title", product.getName() + " | Hecathlon");
         model.addAttribute("product", product);
         model.addAttribute("sport", sportService.findById(product.getSportId()).orElseThrow());
-        model.addAttribute("related", productService.findRelated(product, RELATED_PRODUCTS));
         return "product";
     }
 

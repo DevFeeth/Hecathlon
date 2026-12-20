@@ -50,7 +50,6 @@
                     <h2><a th:href="@{/produits/{id}(id=${p.id})}" th:text="${p.name}">Produit</a></h2>
                     <small class="muted" th:if="${line.size != null}" th:text="#{cart.size(${line.size})}">Taille 42</small>
                     <small class="muted" th:text="#{cart.unitPrice(${#numbers.formatDecimal(p.price, 1, 2, 'COMMA')})}">Prix unitaire : 0,00 €</small>
-                    <small class="stock" th:text="#{product.inStock}">En stock</small>
                     <div class="cart-line-actions">
                         <form class="qty" th:action="@{/panier/quantite}" method="post">
                             <input type="hidden" name="key" th:value="${line.key}">
@@ -74,7 +73,6 @@
         <aside class="cart-summary">
             <div class="summary-box">
                 <h2 th:text="#{cart.summary}">Votre commande</h2>
-                <small class="muted" th:text="#{cart.summaryInfo}">Vendu et expédié par Hecathlon</small>
                 <dl>
                     <dt th:text="#{cart.subtotal(${cart.itemCount})}">Sous-total</dt>
                     <dd th:text="${#numbers.formatDecimal(cart.subtotal, 1, 2, 'COMMA')} + ' €'">0,00 €</dd>
@@ -92,22 +90,8 @@
                               th:text="' · ' + #{cart.savings(${#numbers.formatDecimal(cart.savings, 1, 2, 'COMMA')})}"> · Vous économisez</th:block>
                 </small>
                 <a class="btn btn-primary btn-block" th:href="@{/commande/livraison}" th:text="#{cart.checkout} + ' →'">Passer ma commande →</a>
-                <small class="muted" th:text="#{cart.secure}">Paiement sécurisé</small>
-            </div>
-            <div class="summary-box summary-payment">
-                <h3 th:text="#{cart.payment}">Payez comme vous aimez</h3>
-                <p class="payment-brands">VISA · Mastercard · PayPal</p>
             </div>
         </aside>
-    </section>
-
-    <section class="container section" th:unless="${suggestions.empty}">
-        <div class="section-head">
-            <h2 th:text="#{cart.suggestions}">Pour votre prochaine sortie</h2>
-        </div>
-        <div class="grid grid-4">
-            <th:block th:each="s : ${suggestions}"><a th:replace="~{fragments/fragments.html :: productCard(${s})}"></a></th:block>
-        </div>
     </section>
 
 </main>

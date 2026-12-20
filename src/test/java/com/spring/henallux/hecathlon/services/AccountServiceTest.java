@@ -1,6 +1,8 @@
 package com.spring.henallux.hecathlon.services;
 
+import com.spring.henallux.hecathlon.dataAccess.dao.AuthorityDataAccess;
 import com.spring.henallux.hecathlon.dataAccess.dao.UserDataAccess;
+import com.spring.henallux.hecathlon.model.Authority;
 import com.spring.henallux.hecathlon.model.AddressForm;
 import com.spring.henallux.hecathlon.model.PasswordForm;
 import com.spring.henallux.hecathlon.model.RegistrationForm;
@@ -11,7 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
@@ -29,16 +31,19 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class AccountServiceTest {
-    private final PasswordEncoder encoder = new BCryptPasswordEncoder(4);
+    private final PasswordEncoder encoder = Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8();
 
     @Mock
     private UserDataAccess userDataAccess;
+
+    @Mock
+    private AuthorityDataAccess authorityDataAccess;
 
     private AccountService accountService;
 
     @BeforeEach
     void setUp() {
-        accountService = new AccountService(userDataAccess, encoder);
+        accountService = new AccountService(userDataAccess, authorityDataAccess, encoder);
     }
 
     private User storedUser() {
@@ -61,6 +66,10 @@ class AccountServiceTest {
         form.setPostalCode("5000");
         form.setCity("Namur");
         form.setCountry("Belgique");
+        Authority role = new Authority();
+        role.setId(1);
+        role.setName("ROLE_USER");
+        when(authorityDataAccess.findByName("ROLE_USER")).thenReturn(role);
         when(userDataAccess.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         accountService.register(form);
@@ -69,6 +78,8 @@ class AccountServiceTest {
         verify(userDataAccess).save(saved.capture());
         User user = saved.getValue();
         assertEquals("alex@example.com", user.getEmail());
+        assertEquals(1, user.getAuthorities().size());
+        assertEquals("ROLE_USER", user.getAuthorities().iterator().next().getAuthority());
         assertNotEquals("Motdepasse1", user.getPassword());
         assertTrue(encoder.matches("Motdepasse1", user.getPassword()));
         assertEquals("Alex", user.getFirstName());
