@@ -5,7 +5,7 @@ import com.spring.henallux.hecathlon.dataAccess.repository.ProductRepository;
 import com.spring.henallux.hecathlon.dataAccess.util.CatalogMapper;
 import com.spring.henallux.hecathlon.model.Product;
 import com.spring.henallux.hecathlon.model.ProductType;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
-@Transactional
+@Transactional(readOnly = true)
 public class ProductDao implements ProductDataAccess {
     private final ProductRepository productRepository;
     private final CatalogMapper catalogMapper;

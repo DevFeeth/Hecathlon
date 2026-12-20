@@ -1,5 +1,6 @@
 package com.spring.henallux.hecathlon.dataAccess.entity;
 
+import java.io.Serializable;
 import com.spring.henallux.hecathlon.model.DeliveryMode;
 import com.spring.henallux.hecathlon.model.OrderStatus;
 import jakarta.persistence.*;
@@ -11,7 +12,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "orders")
-public class OrderEntity {
+public class OrderEntity implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

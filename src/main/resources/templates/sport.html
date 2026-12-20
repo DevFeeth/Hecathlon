@@ -73,7 +73,7 @@
                 </p>
                 <label class="sort">
                     <span th:text="#{sort.label}">Trier par</span>
-                    <select name="tri" form="filters" onchange="this.form.submit()">
+                    <select name="tri" form="filters" data-autosubmit>
                         <option th:each="s : ${sorts}" th:value="${s.param}" th:selected="${s == sort}"
                                 th:text="#{${'sort.' + s.param}}">Pertinence</option>
                     </select>

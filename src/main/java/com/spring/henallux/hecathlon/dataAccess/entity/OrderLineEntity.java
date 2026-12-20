@@ -1,12 +1,13 @@
 package com.spring.henallux.hecathlon.dataAccess.entity;
 
+import java.io.Serializable;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "order_line")
-public class OrderLineEntity {
+public class OrderLineEntity implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

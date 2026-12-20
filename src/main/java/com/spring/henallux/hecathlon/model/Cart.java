@@ -1,12 +1,13 @@
 package com.spring.henallux.hecathlon.model;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class Cart {
+public class Cart implements Serializable {
     public static final int MAX_QUANTITY = 10;
     public static final BigDecimal FREE_DELIVERY_FROM = new BigDecimal("79.00");
     public static final BigDecimal DELIVERY_COST = new BigDecimal("4.99");

@@ -1,11 +1,12 @@
 package com.spring.henallux.hecathlon.model;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Product {
+public class Product implements Serializable {
     private String id;
     private String name;
     private String brand;

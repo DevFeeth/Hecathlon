@@ -1,5 +1,6 @@
 package com.spring.henallux.hecathlon.dataAccess.entity;
 
+import java.io.Serializable;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
@@ -8,7 +9,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "product")
-public class ProductEntity {
+public class ProductEntity implements Serializable {
     @Id
     @Column(name = "id", length = 40)
     private String id;

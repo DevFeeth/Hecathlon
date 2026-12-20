@@ -2,6 +2,11 @@ server:
   port: 8082
   servlet:
     context-path: /hecathlon
+    session:
+      cookie:
+        same-site: lax
+        http-only: true
+        secure: true
   ssl:
     enabled: true
     key-store: classpath:keystore.p12

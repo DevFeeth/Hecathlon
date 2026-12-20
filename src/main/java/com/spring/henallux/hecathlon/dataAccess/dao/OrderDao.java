@@ -4,7 +4,7 @@ import com.spring.henallux.hecathlon.dataAccess.entity.OrderEntity;
 import com.spring.henallux.hecathlon.dataAccess.repository.OrderRepository;
 import com.spring.henallux.hecathlon.dataAccess.util.OrderMapper;
 import com.spring.henallux.hecathlon.model.Order;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -28,11 +28,15 @@ public class OrderDao implements OrderDataAccess {
         return orderMapper.orderEntityToOrderModel(saved);
     }
 
+    @Transactional(readOnly = true)
+
     @Override
     public Order findByIdAndCustomerEmail(Long id, String customerEmail) {
         OrderEntity entity = orderRepository.findByIdAndCustomerEmail(id, customerEmail);
         return entity != null ? orderMapper.orderEntityToOrderModel(entity) : null;
     }
+
+    @Transactional(readOnly = true)
 
     @Override
     public List<Order> findByCustomerEmail(String customerEmail) {

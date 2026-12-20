@@ -99,8 +99,8 @@ ON CONFLICT DO NOTHING;
 
 INSERT INTO "user" (email, password, first_name, last_name, newsletter, phone, address, address_complement, postal_code, city, country,
                     created_at, account_non_expired, account_non_locked, credentials_non_expired, enabled) VALUES
-('camille.martin@example.com', '$2a$10$55peRB9zD38e06WYaHXq4.8hqtoEK1kLcbEEVQERL4at65Q2CNpeK', 'Camille', 'Martin', true,
+('camille.martin@example.com', '$argon2id$v=19$m=16384,t=2,p=1$SKCD4opYq327XFP7W30yPQ$evhnONs9UMyJQ294kQIJMKMkNLHv8I43XExxGAkvSl0', 'Camille', 'Martin', true,
  '0470123456', 'Rue de Bruxelles 61', NULL, '5000', 'Namur', 'Belgique', DATE '2025-03-12', true, true, true, true),
-('lucas.dubois@example.com', '$2a$10$nMxSExVuKg3/p0eWRfTnU.epa8q7UdDZ9DjI8o7bICGNdeiND5u02', 'Lucas', 'Dubois', false,
+('lucas.dubois@example.com', '$argon2id$v=19$m=16384,t=2,p=1$SKCD4opYq327XFP7W30yPQ$evhnONs9UMyJQ294kQIJMKMkNLHv8I43XExxGAkvSl0', 'Lucas', 'Dubois', false,
  '0485654321', 'Avenue de la Gare 12', 'Boîte 3', '4000', 'Liège', 'Belgique', DATE '2025-09-02', true, true, true, true)
 ON CONFLICT (email) DO NOTHING;

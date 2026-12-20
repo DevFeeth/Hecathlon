@@ -19,6 +19,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest({HomeController.class, AboutController.class})
@@ -48,6 +49,14 @@ class HomeControllerTest {
                 .andExpect(content().string(containsString("Cyclisme")))
                 .andExpect(content().string(containsString("89,99 €")))
                 .andExpect(content().string(containsString("-18 %")));
+    }
+
+    @Test
+    void pagesSendSecurityHeaders() throws Exception {
+        mockMvc.perform(get("/"))
+                .andExpect(header().string("Content-Security-Policy", containsString("script-src 'self'")))
+                .andExpect(header().string("X-Frame-Options", "SAMEORIGIN"))
+                .andExpect(content().string(containsString("/js/autosubmit.js")));
     }
 
     @Test

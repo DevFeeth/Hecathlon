@@ -1,5 +1,6 @@
 package com.spring.henallux.hecathlon.dataAccess.entity;
 
+import java.io.Serializable;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -7,7 +8,7 @@ import java.util.List;
 
 @Entity
 @Table(name = "\"user\"")
-public class UserEntity {
+public class UserEntity implements Serializable {
     @Id
     @Column(name = "email")
     private String email;

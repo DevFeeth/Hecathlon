@@ -1,6 +1,8 @@
 package com.spring.henallux.hecathlon.model;
 
-public class ProductType {
+import java.io.Serializable;
+
+public class ProductType implements Serializable {
     private String id;
     private String nameFr;
     private String nameEn;
