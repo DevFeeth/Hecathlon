@@ -54,8 +54,6 @@ public final class TestCatalog {
         product.setType(type);
         product.setDescription("Points forts " + id);
         product.setLongDescription("Description de " + name);
-        product.setRating(4.5);
-        product.setReviewCount(10);
         product.setPrice(new BigDecimal(price));
         product.setOldPrice(oldPrice == null ? null : new BigDecimal(oldPrice));
         product.setImage("/images/products/" + id + ".jpg");
@@ -70,7 +68,6 @@ public final class TestCatalog {
 
     public static Product air100() {
         Product product = product("air-100", "T-shirt running homme Air 100", "running", CLOTHING, "19.99", null, "XS", "S", "M", "L", "XL");
-        product.setBestSeller(true);
         return product;
     }
 

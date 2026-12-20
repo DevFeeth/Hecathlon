@@ -13,13 +13,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.util.List;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -45,7 +42,6 @@ class ProductControllerTest {
         when(productService.findById("pace-500")).thenReturn(Optional.of(TestCatalog.pace500()));
         when(productService.findById("match-500")).thenReturn(Optional.of(TestCatalog.match500()));
         when(productService.findById("inconnu")).thenReturn(Optional.empty());
-        when(productService.findRelated(any(), anyInt())).thenReturn(List.of(TestCatalog.air100()));
     }
 
     @Test
@@ -56,8 +52,7 @@ class ProductControllerTest {
                 .andExpect(content().string(containsString("89,99 €")))
                 .andExpect(content().string(containsString("value=\"42\"")))
                 .andExpect(content().string(containsString("name=\"quantity\"")))
-                .andExpect(content().string(containsString("Chaussures")))
-                .andExpect(content().string(containsString("T-shirt running homme Air 100")));
+                .andExpect(content().string(containsString("Chaussures")));
     }
 
     @Test

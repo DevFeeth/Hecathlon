@@ -5,6 +5,7 @@ import com.spring.henallux.hecathlon.configuration.MainConfiguration;
 import com.spring.henallux.hecathlon.configuration.WebSecurityConfiguration;
 import com.spring.henallux.hecathlon.constants.Constants;
 import com.spring.henallux.hecathlon.dataAccess.dao.OrderDataAccess;
+import com.spring.henallux.hecathlon.dataAccess.dao.AuthorityDataAccess;
 import com.spring.henallux.hecathlon.dataAccess.dao.UserDataAccess;
 import com.spring.henallux.hecathlon.model.Cart;
 import com.spring.henallux.hecathlon.model.Order;
@@ -62,6 +63,9 @@ class OrderControllerTest {
 
     @MockitoBean
     private UserDataAccess userDataAccess;
+
+    @MockitoBean
+    private AuthorityDataAccess authorityDataAccess;
 
     @MockitoBean
     private PaymentGateway paymentGateway;

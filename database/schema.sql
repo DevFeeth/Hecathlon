@@ -43,14 +43,9 @@
     );
 
     create table product (
-        best_seller boolean not null,
-        featured boolean not null,
-        highlighted boolean not null,
         old_price numeric(10,2),
         position integer not null,
         price numeric(10,2) not null,
-        rating float(53) not null,
-        review_count integer not null,
         sport_id varchar(30) not null,
         type_id varchar(30) not null,
         id varchar(40) not null,

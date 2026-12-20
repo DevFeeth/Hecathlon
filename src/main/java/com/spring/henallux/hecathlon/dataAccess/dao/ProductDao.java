@@ -8,14 +8,11 @@ import com.spring.henallux.hecathlon.model.ProductType;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -30,16 +27,6 @@ public class ProductDao implements ProductDataAccess {
     public ProductDao(ProductRepository productRepository, CatalogMapper catalogMapper) {
         this.productRepository = productRepository;
         this.catalogMapper = catalogMapper;
-    }
-
-    @Override
-    public List<Product> findFeatured() {
-        return toModels(productRepository.findByFeaturedTrueOrderByPosition());
-    }
-
-    @Override
-    public List<Product> findHighlighted() {
-        return toModels(productRepository.findByHighlightedTrueOrderByPosition());
     }
 
     @Override
@@ -65,11 +52,6 @@ public class ProductDao implements ProductDataAccess {
     }
 
     @Override
-    public List<Product> findOthersOfSport(String sportId, Collection<String> excludedIds, int max) {
-        return toModels(productRepository.findBySportIdAndIdNotIn(sportId, excludedIds, PageRequest.of(0, max, Sort.by("position"))));
-    }
-
-    @Override
     public Map<String, Long> countBySport() {
         return productRepository.countBySport().stream()
                 .collect(Collectors.toMap(row -> (String) row[0], row -> (Long) row[1]));
@@ -80,9 +62,5 @@ public class ProductDao implements ProductDataAccess {
         return productRepository.findTypesOfSport(sportId).stream()
                 .map(catalogMapper::productTypeEntityToProductTypeModel)
                 .toList();
-    }
-
-    private List<Product> toModels(List<ProductEntity> entities) {
-        return entities.stream().map(catalogMapper::productEntityToProductModel).toList();
     }
 }

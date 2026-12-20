@@ -57,7 +57,6 @@ class SportControllerTest {
     void categoriesPageListsSportsWithTheirTypesAndCounts() throws Exception {
         mockMvc.perform(get("/sports"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("3 sports à explorer")))
                 .andExpect(content().string(containsString("Chaussures")))
                 .andExpect(content().string(containsString("2 articles")));
     }

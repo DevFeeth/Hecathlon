@@ -11,47 +11,14 @@
 <body>
 <main layout:fragment="main-content">
 
-    <section class="container hero">
-        <div class="hero-main ph-running">
-            <img th:src="@{/images/sports/running.jpg}" alt="">
-            <div class="hero-content">
-                <p class="kicker" th:text="#{hero.kicker}">Collection course à pied</p>
-                <h1>
-                    <span th:text="#{hero.title1}">Le bon élan.</span><br>
-                    <span th:text="#{hero.title2}">À chaque foulée.</span>
-                </h1>
-                <p th:text="#{hero.text}">Du premier kilomètre à votre prochain record.</p>
-                <a class="btn btn-primary" th:href="@{/sports/running}" th:text="#{hero.cta}">Découvrir</a>
-            </div>
-        </div>
-
-        <div class="hero-side">
-            <a class="hero-card" th:href="@{/produits/{id}(id=${p.id})}" th:each="p : ${highlightedProducts}">
-                <div>
-                    <p class="kicker" th:text="${p.brand}">Marque</p>
-                    <p class="hero-card-title" th:text="${p.name}">Produit</p>
-                    <p th:replace="~{fragments/fragments.html :: price(${p})}"></p>
-                    <span class="link" th:text="#{hero.shop} + ' →'">Je m'équipe →</span>
-                </div>
-                <div th:replace="~{fragments/fragments.html :: media(${p.image}, ${p.sportId})}"></div>
-            </a>
-        </div>
-    </section>
-
-    <section class="container reassurance">
-        <div th:each="item : ${ {pickup: 'store', delivery: 'truck', returns: 'rotate', workshop: 'wrench'} }"
-             th:with="key=${item.key}">
-            <svg th:replace="~{fragments/icons.html :: __${item.value}__}"></svg>
-            <div>
-                <strong th:text="#{${'reassurance.' + key + '.title'}}">Titre</strong>
-                <small th:text="#{${'reassurance.' + key + '.text'}}">Texte</small>
-            </div>
-        </div>
+    <section class="container page-head">
+        <h1 th:text="#{home.title}">Bienvenue chez Hecathlon</h1>
+        <p class="muted" th:text="#{home.text}">Équipement de course à pied, de football et de cyclisme.</p>
     </section>
 
     <section class="container section">
         <div class="section-head">
-            <h2 th:text="#{home.sports.title}">À chaque passion, son terrain.</h2>
+            <h2 th:text="#{home.sports.title}">Nos sports</h2>
             <a class="link" th:href="@{/sports}" th:text="#{nav.allSports} + ' →'">Tous les sports →</a>
         </div>
         <div class="grid grid-3">
@@ -61,29 +28,7 @@
                     <h3 th:text="${sport.getName(#locale.language)}">Sport</h3>
                     <span aria-hidden="true">→</span>
                 </div>
-                <small th:text="${sport.getTagline(#locale.language)}">Accroche</small>
             </a>
-        </div>
-    </section>
-
-    <section class="container section">
-        <div class="section-head">
-            <h2 th:text="#{home.favorites.title}">Vos favoris. Nos valeurs sûres.</h2>
-            <a class="link" href="#" th:text="#{home.favorites.link} + ' →'">Voir les meilleures ventes →</a>
-        </div>
-        <div class="grid grid-4">
-            <th:block th:each="p : ${featuredProducts}"><a th:replace="~{fragments/fragments.html :: productCard(${p})}"></a></th:block>
-        </div>
-    </section>
-
-    <section class="container section">
-        <div class="promo-banner">
-            <div>
-                <p class="kicker" th:text="#{promo.kicker}">Les prix qui donnent envie de bouger</p>
-                <h2 th:text="#{promo.title}">Jusqu'à -40 %*</h2>
-                <small th:text="#{promo.text}">Sur une sélection d'articles.</small>
-            </div>
-            <a class="btn btn-light" href="#" th:text="#{promo.cta}">Profiter des offres</a>
         </div>
     </section>
 

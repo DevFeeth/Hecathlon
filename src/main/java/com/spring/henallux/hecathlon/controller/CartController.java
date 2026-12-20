@@ -16,14 +16,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttributes;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
-
 @Controller
 @RequestMapping("/panier")
 @SessionAttributes({Constants.CART})
 public class CartController {
-    private static final int SUGGESTIONS = 4;
-
     private final ProductService productService;
 
     @Autowired
@@ -38,14 +34,7 @@ public class CartController {
 
     @GetMapping
     public String cart(Model model, @ModelAttribute(Constants.CART) Cart cart) {
-        List<Product> suggestions = cart.isEmpty()
-                ? productService.getFeaturedProducts()
-                : productService.findSuggestions(
-                        cart.getLines().iterator().next().getProduct().getSportId(),
-                        cart.getLines().stream().map(line -> line.getProduct().getId()).toList(),
-                        SUGGESTIONS);
         model.addAttribute("title", "Hecathlon");
-        model.addAttribute("suggestions", suggestions);
         return "cart";
     }
 

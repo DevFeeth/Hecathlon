@@ -14,7 +14,6 @@
     <div class="container page-head">
         <ol th:replace="~{fragments/checkout.html :: steps(4)}"></ol>
         <h1 th:text="#{checkout.payment.title}">Plus qu'une étape avant de bouger.</h1>
-        <p class="muted" th:text="#{checkout.payment.subtitle(${o.number})}">Votre commande est enregistrée.</p>
     </div>
 
     <section class="container cart">
@@ -24,18 +23,7 @@
             <p class="alert alert-error" th:if="${param.echec != null}" th:text="#{checkout.payment.failed}">Paiement refusé.</p>
             <p class="alert alert-error" th:if="${param.indisponible != null}" th:text="#{checkout.payment.unavailable}">PayPal indisponible.</p>
 
-            <h2 th:text="#{checkout.paymentMethod}">Votre moyen de paiement</h2>
-            <div class="choice paypal-choice">
-                <span class="choice-text">
-                    <strong>PayPal</strong>
-                    <small class="muted" th:text="#{checkout.method.PAYPAL.info}">Payez avec votre compte PayPal ou par carte.</small>
-                </span>
-                <strong class="payment-brands">PayPal</strong>
-            </div>
-            <p class="alert simulated">
-                <svg th:replace="~{fragments/icons.html :: lock}"></svg>
-                <span th:text="#{checkout.payment.secure}">Vous allez être redirigé vers PayPal.</span>
-            </p>
+            <p th:text="#{checkout.payment.secure}">Vous allez être redirigé vers PayPal.</p>
 
             <form th:action="@{/commande/{id}/paiement(id=${o.id})}" method="post">
                 <button class="btn btn-primary btn-block" type="submit"

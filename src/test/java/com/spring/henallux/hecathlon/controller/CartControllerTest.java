@@ -22,8 +22,6 @@ import java.util.Optional;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -53,8 +51,6 @@ class CartControllerTest {
         when(productService.findById("pace-500")).thenReturn(Optional.of(TestCatalog.pace500()));
         when(productService.findById("match-500")).thenReturn(Optional.of(TestCatalog.match500()));
         when(productService.findById("inconnu")).thenReturn(Optional.empty());
-        when(productService.getFeaturedProducts()).thenReturn(List.of(TestCatalog.air100()));
-        when(productService.findSuggestions(any(), any(), anyInt())).thenReturn(List.of(TestCatalog.air100()));
     }
 
     private Cart cart() {

@@ -123,7 +123,7 @@ class InscriptionControllerTest {
         mockMvc.perform(get("/inscription")).andExpect(redirectedUrl("/login#inscription"));
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Premier élan ? Rejoignez-nous.")))
+                .andExpect(content().string(containsString("Créer un compte")))
                 .andExpect(content().string(containsString("name=\"confirmPassword\"")))
                 .andExpect(content().string(containsString("name=\"phone\"")))
                 .andExpect(content().string(containsString("name=\"remember-me\"")));

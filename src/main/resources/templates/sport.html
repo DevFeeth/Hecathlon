@@ -21,15 +21,9 @@
         </nav>
     </div>
 
-    <section class="container">
-        <div class="split-banner sport-banner">
-            <div class="split-banner-text">
-                <p class="kicker accent" th:text="#{sport.kicker}">Prenez votre élan</p>
-                <h1 th:text="${sportName}">Sport</h1>
-                <p th:text="${sport.getDescription(#locale.language)}">Description</p>
-            </div>
-            <div th:replace="~{fragments/fragments.html :: media(${sport.image}, ${sport.id})}"></div>
-        </div>
+    <section class="container page-head">
+        <h1 th:text="${sportName}">Sport</h1>
+        <p class="muted" th:text="${sport.getDescription(#locale.language)}">Description</p>
     </section>
 
     <nav class="container tabs" th:attr="aria-label=#{catalog.categories}">

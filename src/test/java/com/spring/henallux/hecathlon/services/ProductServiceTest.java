@@ -77,16 +77,6 @@ class ProductServiceTest {
     }
 
     @Test
-    void relatedProductsExcludeTheProductItself() {
-        Product pace = TestCatalog.pace500();
-        when(productDataAccess.findOthersOfSport("running", List.of("pace-500"), 4)).thenReturn(List.of(TestCatalog.air100()));
-
-        List<Product> related = productService.findRelated(pace, 4);
-
-        assertEquals("air-100", related.getFirst().getId());
-    }
-
-    @Test
     void unknownProductIsEmpty() {
         when(productDataAccess.findById("inconnu")).thenReturn(null);
 

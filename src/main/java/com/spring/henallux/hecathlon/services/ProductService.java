@@ -10,7 +10,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,24 +25,8 @@ public class ProductService {
         this.productDataAccess = productDataAccess;
     }
 
-    public List<Product> getFeaturedProducts() {
-        return productDataAccess.findFeatured();
-    }
-
-    public List<Product> getHighlightedProducts() {
-        return productDataAccess.findHighlighted();
-    }
-
     public Optional<Product> findById(String id) {
         return Optional.ofNullable(productDataAccess.findById(id));
-    }
-
-    public List<Product> findRelated(Product product, int max) {
-        return productDataAccess.findOthersOfSport(product.getSportId(), List.of(product.getId()), max);
-    }
-
-    public List<Product> findSuggestions(String sportId, Collection<String> excludedIds, int max) {
-        return productDataAccess.findOthersOfSport(sportId, excludedIds, max);
     }
 
     public Map<String, Long> countBySport() {
