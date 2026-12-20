@@ -126,6 +126,7 @@
                     <input type="checkbox" th:field="*{acceptTerms}">
                     <span th:text="#{inscription.terms}">J'accepte les conditions d'utilisation. *</span>
                 </label>
+                <p th:replace="~{fragments/fragments.html :: legalLinks}"></p>
                 <small class="field-error" th:if="${#fields.hasErrors('acceptTerms')}" th:errors="*{acceptTerms}"></small>
                 <button class="btn btn-primary btn-block" type="submit" th:text="#{inscription.submit}">Créer mon compte</button>
                 <small class="muted" th:text="#{inscription.required}">* Champs obligatoires.</small>

@@ -23,7 +23,7 @@ public class WebSecurityConfiguration {
 												   @Value("${hecathlon.remember-me-key}") String rememberMeKey) throws Exception {
 		http
 				.authorizeHttpRequests(requests -> requests
-						.requestMatchers("/", "/css/**", "/images/**", "/js/**", "/a-propos", "/sports", "/sports/**", "/produits/**", "/panier", "/panier/**", "/inscription", "/error", LOGIN_PAGE_URL).permitAll()
+						.requestMatchers("/", "/css/**", "/images/**", "/js/**", "/a-propos", "/confidentialite", "/cookies", "/conditions-generales", "/mentions-legales", "/sports", "/sports/**", "/produits/**", "/panier", "/panier/**", "/inscription", "/error", LOGIN_PAGE_URL).permitAll()
 						.anyRequest().authenticated()
 				)
 				.formLogin(form -> form

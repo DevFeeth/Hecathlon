@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html
+        lang="fr"
+        xmlns:th="http://www.thymeleaf.org"
+        xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+        layout:decorate="~{layout/layout.html}">
+<head>
+    <meta charset="UTF-8">
+    <title></title>
+</head>
+<body>
+<main layout:fragment="main-content">
+
+    <div class="container page-head">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+            <a th:href="@{/}" th:text="#{breadcrumb.home}">Accueil</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page" th:text="#{${'legal.' + page}}">Confidentialité</span>
+        </nav>
+    </div>
+
+    <div class="container account">
+        <aside class="account-menu">
+            <nav th:aria-label="#{footer.legal}">
+                <a th:href="@{/confidentialite}" th:classappend="${page == 'privacy'} ? 'active'" th:text="#{legal.privacy}">Confidentialité</a>
+                <a th:href="@{/cookies}" th:classappend="${page == 'cookies'} ? 'active'" th:text="#{legal.cookies}">Cookies</a>
+                <a th:href="@{/conditions-generales}" th:classappend="${page == 'terms'} ? 'active'" th:text="#{legal.terms}">Conditions générales</a>
+                <a th:href="@{/mentions-legales}" th:classappend="${page == 'notice'} ? 'active'" th:text="#{legal.notice}">Mentions légales</a>
+            </nav>
+        </aside>
+
+        <article class="legal">
+            <h1 th:text="#{${'legal.' + page}}">Confidentialité</h1>
+            <p class="muted" th:text="#{legal.updated}">Dernière mise à jour</p>
+            <p class="legal-intro" th:text="#{${'legal.' + page + '.intro'}}">Introduction</p>
+
+            <!-- Dans un texte, la première partie est un paragraphe et les suivantes (après un |) forment une liste -->
+            <section th:each="n : ${#numbers.sequence(1, sectionCount)}"
+                     th:with="parts=${#strings.listSplit(#messages.msg('legal.' + page + '.' + n + '.text'), '|')}">
+                <h2 th:text="${n} + '. ' + #{${'legal.' + page + '.' + n + '.title'}}">1. Titre</h2>
+                <p th:text="${parts[0]}">Texte</p>
+                <ul th:if="${parts.size() > 1}">
+                    <li th:each="part, stat : ${parts}" th:if="${stat.index > 0}" th:text="${part}">Élément</li>
+                </ul>
+            </section>
+        </article>
+    </div>
+
+</main>
+</body>
+</html>

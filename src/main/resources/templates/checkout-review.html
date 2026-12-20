@@ -54,6 +54,7 @@
                     <input type="checkbox" name="acceptTerms" value="true">
                     <span th:text="#{checkout.terms}">J'accepte les conditions générales de vente.</span>
                 </label>
+                <p th:replace="~{fragments/fragments.html :: legalLinks}"></p>
                 <small class="field-error" th:if="${termsError}" th:text="#{checkout.terms.required}">Veuillez accepter les CGV.</small>
                 <button class="btn btn-primary btn-block" type="submit"
                         th:text="#{checkout.confirm(${#numbers.formatDecimal(total, 1, 2, 'COMMA')})}">Confirmer ma commande</button>

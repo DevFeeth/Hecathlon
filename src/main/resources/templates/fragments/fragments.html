@@ -16,13 +16,10 @@
             <a sec:authorize="!isAuthenticated()" th:href="@{/login}">
                 <svg th:replace="~{fragments/icons.html :: user}"></svg><span th:text="#{header.login}">Se connecter</span>
             </a>
-            <a sec:authorize="isAuthenticated()" th:href="@{/compte}" class="header-hello">
+            <a sec:authorize="isAuthenticated()" th:href="@{/compte}">
                 <svg th:replace="~{fragments/icons.html :: user}"></svg>
-                <span th:text="#{header.hello(${#authentication.principal.firstName})}">Bonjour</span>
+                <span th:text="${#authentication.principal.firstName}">Prénom</span>
             </a>
-            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
-                <button type="submit"><svg th:replace="~{fragments/icons.html :: lock}"></svg><span th:text="#{header.logout}">Déconnexion</span></button>
-            </form>
 
             <a th:href="@{/panier}"><svg th:replace="~{fragments/icons.html :: bag}"></svg><span th:text="#{header.cart(${session.cart != null ? session.cart.itemCount : 0})}">Panier (0)</span></a>
 
@@ -63,25 +60,45 @@
         <p th:replace="~{fragments/fragments.html :: price(${p})}"></p>
 </a>
 
+<p th:fragment="legalLinks" class="legal-links">
+    <a class="link" target="_blank" th:href="@{/conditions-generales}" th:text="#{legal.terms}">Conditions générales</a>
+    <a class="link" target="_blank" th:href="@{/confidentialite}" th:text="#{legal.privacy}">Confidentialité</a>
+</p>
+
 <footer th:fragment="footer" class="site-footer">
     <div class="container footer-grid">
         <div>
             <a class="logo" th:href="@{/}">HECATHLON</a>
-            <p th:text="#{footer.tagline}">Le sport nous rassemble.</p>
+            <p th:text="#{home.text}">Équipement de course à pied, de football et de cyclisme.</p>
         </div>
-        <div>
-            <h3>Hecathlon</h3>
-            <a th:href="@{/a-propos}" th:text="#{header.about}">À propos</a>
+        <nav aria-labelledby="footer-shop">
+            <h2 id="footer-shop" th:text="#{footer.shop}">Boutique</h2>
             <a th:href="@{/sports}" th:text="#{nav.allSports}">Tous les sports</a>
-            <a th:href="@{/panier}" th:text="#{breadcrumb.cart}">Mon panier</a>
-        </div>
-        <div>
-            <h3 th:text="#{nav.allSports}">Tous les sports</h3>
             <a th:href="@{/sports/{id}(id=${sport.id})}" th:each="sport : ${sports}" th:text="${sport.getName(#locale.language)}">Sport</a>
-        </div>
+        </nav>
+        <nav aria-labelledby="footer-account">
+            <h2 id="footer-account" th:text="#{header.account}">Mon compte</h2>
+            <a th:href="@{/compte}" th:text="#{account.menu.overview}">Vue d'ensemble</a>
+            <a th:href="@{/compte/commandes}" th:text="#{account.menu.orders}">Mes commandes</a>
+            <a th:href="@{/panier}" th:text="#{breadcrumb.cart}">Mon panier</a>
+        </nav>
+        <nav aria-labelledby="footer-company">
+            <h2 id="footer-company">Hecathlon</h2>
+            <a th:href="@{/a-propos}" th:text="#{header.about}">À propos</a>
+            <a href="mailto:contact@hecathlon.be" th:text="#{about.contact.title}">Nous contacter</a>
+        </nav>
     </div>
     <div class="container footer-bottom">
-        <span th:text="#{footer.rights}">© 2026 Hecathlon</span>
+        <div>
+            <span th:text="#{footer.rights}">© 2026 Hecathlon</span>
+            <span th:text="#{footer.tagline}">Projet de cours</span>
+        </div>
+        <nav th:aria-label="#{footer.legal}">
+            <a th:href="@{/confidentialite}" th:text="#{legal.privacy}">Confidentialité</a>
+            <a th:href="@{/cookies}" th:text="#{legal.cookies}">Cookies</a>
+            <a th:href="@{/conditions-generales}" th:text="#{legal.terms}">Conditions générales</a>
+            <a th:href="@{/mentions-legales}" th:text="#{legal.notice}">Mentions légales</a>
+        </nav>
     </div>
 </footer>
 
