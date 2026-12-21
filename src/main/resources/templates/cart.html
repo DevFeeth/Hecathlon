@@ -22,7 +22,7 @@
 
         <div class="section-head">
             <h1 th:text="#{cart.title(${cart.itemCount})}">Mon panier · 3 articles</h1>
-            <a class="link" th:href="@{/sports}" th:text="'← ' + #{cart.continue}">← Continuer mes achats</a>
+            <a class="link" th:href="@{/sports}" th:text="#{cart.continue}">Continuer mes achats</a>
         </div>
     </div>
 
@@ -89,7 +89,7 @@
                     <th:block th:if="${cart.savings.signum() > 0}"
                               th:text="' · ' + #{cart.savings(${#numbers.formatDecimal(cart.savings, 1, 2, 'COMMA')})}"> · Vous économisez</th:block>
                 </small>
-                <a class="btn btn-primary btn-block" th:href="@{/commande/livraison}" th:text="#{cart.checkout} + ' →'">Passer ma commande →</a>
+                <a class="btn btn-primary btn-block" th:href="@{/commande/livraison}" th:text="#{cart.checkout}">Passer ma commande</a>
             </div>
         </aside>
     </section>

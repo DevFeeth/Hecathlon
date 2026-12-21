@@ -3,6 +3,7 @@ package com.spring.henallux.hecathlon.controller;
 import com.spring.henallux.hecathlon.TestCatalog;
 import com.spring.henallux.hecathlon.configuration.MainConfiguration;
 import com.spring.henallux.hecathlon.configuration.WebSecurityConfiguration;
+import com.spring.henallux.hecathlon.services.ProductService;
 import com.spring.henallux.hecathlon.services.SportService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class HomeControllerTest {
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private ProductService productService;
 
     @MockitoBean
     private SportService sportService;

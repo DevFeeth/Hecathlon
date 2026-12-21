@@ -54,10 +54,12 @@
                     <input type="checkbox" name="acceptTerms" value="true">
                     <span th:text="#{checkout.terms}">J'accepte les conditions générales de vente.</span>
                 </label>
+                <p th:replace="~{fragments/fragments.html :: legalLinks}"></p>
                 <small class="field-error" th:if="${termsError}" th:text="#{checkout.terms.required}">Veuillez accepter les CGV.</small>
                 <button class="btn btn-primary btn-block" type="submit"
-                        th:text="#{checkout.confirm(${#numbers.formatDecimal(total, 1, 2, 'COMMA')})}">Confirmer ma commande</button>
-                <a class="link" th:href="@{/commande/livraison}" th:text="'← ' + #{checkout.editDelivery}">← Modifier la livraison</a>
+                        th:text="#{checkout.pay(${#numbers.formatDecimal(total, 1, 2, 'COMMA')})}">Payer avec PayPal</button>
+                <small class="muted" th:text="#{checkout.payment.secure}">Vous allez être redirigé vers PayPal.</small>
+                <a class="btn btn-outline btn-block" th:href="@{/commande/livraison}" th:text="#{checkout.editDelivery}">Modifier la livraison</a>
             </form>
         </div>
 

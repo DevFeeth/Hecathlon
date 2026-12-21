@@ -156,7 +156,7 @@ public class AccountController {
 
     private void addKeyFigures(Model model, List<Order> orders) {
         int year = LocalDate.now().getYear();
-        model.addAttribute("ordersThisYear", orders.stream().filter(o -> o.getDate().getYear() == year).count());
+        model.addAttribute("ordersThisYear", orders.stream().filter(o -> o.getStatus().isPaid() && o.getDate().getYear() == year).count());
         model.addAttribute("inProgressCount", orders.stream().filter(o -> o.getStatus().isInProgress()).count());
         model.addAttribute("deliveredCount", orders.stream().filter(o -> o.getStatus() == OrderStatus.DELIVERED).count());
     }

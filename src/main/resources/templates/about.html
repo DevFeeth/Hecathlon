@@ -17,20 +17,49 @@
             <span aria-hidden="true">/</span>
             <span aria-current="page" th:text="#{header.about}">À propos</span>
         </nav>
-        <h1 th:text="#{about.title}">Le sport nous rassemble.</h1>
-        <p class="muted about-intro" th:text="#{about.intro}">Présentation</p>
     </div>
 
-    <section class="container about-grid">
-        <div class="account-box">
-            <h2 th:text="#{about.story.title}">Notre histoire</h2>
-            <p th:text="#{about.story.text}">Histoire</p>
+    <section class="container about-hero">
+        <div>
+            <h1 th:text="#{about.title}">À propos d'Hecathlon</h1>
+            <p class="muted" th:text="#{about.intro}">Présentation</p>
+            <a class="btn btn-primary" th:href="@{/sports}" th:text="#{cart.emptyCta}">Découvrir nos sports</a>
         </div>
+        <img th:src="@{/images/sports/running-banner.jpg}" alt="" width="1000" height="667">
+    </section>
 
-        <div class="account-box about-contact">
-            <h2 th:text="#{about.contact.title}">Nous contacter</h2>
-            <p class="muted">Hecathlon SRL · Rue Saint-Donat 130 · 5002 Namur · Belgique</p>
-            <p class="muted">contact@hecathlon.be · 081 00 00 00</p>
+    <section class="container about-row">
+        <h2 th:text="#{about.story.title}">Notre histoire</h2>
+        <p th:text="#{about.story.text}">Histoire</p>
+    </section>
+
+    <section class="container about-row">
+        <h2 th:text="#{about.service.title}">Nos engagements</h2>
+        <dl class="about-list">
+            <div>
+                <dt th:text="#{about.delivery.title}">Livraison</dt>
+                <dd th:text="#{about.delivery.text}">Livraison offerte dès 79 €.</dd>
+            </div>
+            <div>
+                <dt th:text="#{about.returns.title}">Retours</dt>
+                <dd th:text="#{about.returns.text}">30 jours pour changer d'avis.</dd>
+            </div>
+            <div>
+                <dt th:text="#{about.payment.title}">Paiement</dt>
+                <dd th:text="#{about.payment.text}">Paiement via PayPal.</dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="container about-row">
+        <h2 th:text="#{about.contact.title}">Nous contacter</h2>
+        <div>
+            <address>
+                Hecathlon<br>
+                Rue Saint-Donat 130<br>
+                <span th:text="#{about.contact.city}">5002 Namur, Belgique</span><br>
+                <a class="link" href="mailto:contact@hecathlon.be">contact@hecathlon.be</a>
+            </address>
             <p class="muted" th:text="#{about.contact.note}">Projet de cours.</p>
         </div>
     </section>

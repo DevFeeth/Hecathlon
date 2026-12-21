@@ -18,6 +18,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -96,6 +97,15 @@ class OrderServiceTest {
 
         assertEquals(BigDecimal.ZERO, order.getDeliveryCost());
         assertNull(order.getAddress());
+    }
+
+    @Test
+    void customersAlsoSeeTheirUnpaidOrders() {
+        Order unpaid = pendingOrder(null);
+        when(orderDataAccess.findByCustomerEmail("alex@example.com")).thenReturn(List.of(unpaid));
+
+        assertEquals(List.of(unpaid), orderService.findByCustomer("alex@example.com"));
+        assertFalse(unpaid.getStatus().isInProgress());
     }
 
     @Test

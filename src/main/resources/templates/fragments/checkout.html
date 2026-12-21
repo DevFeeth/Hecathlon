@@ -3,7 +3,7 @@
 <body>
 
 <ol th:fragment="steps(current)" class="steps">
-    <li th:each="step, st : ${ {'cart', 'delivery', 'review', 'payment'} }"
+    <li th:each="step, st : ${ {'cart', 'delivery', 'payment'} }"
         th:classappend="${st.count < current} ? 'done' : (${st.count == current} ? 'active' : '')"
         th:attrappend="aria-current=${st.count == current} ? 'step'">
         <span th:text="${st.count < current} ? '✓' : ${st.count}">1</span>

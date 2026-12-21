@@ -24,8 +24,9 @@ public class InscriptionController {
     }
 
     @GetMapping
-    public String form() {
-        return "redirect:/login#inscription";
+    public String form(Model model) {
+        model.addAttribute("registrationForm", new RegistrationForm());
+        return formPage(model);
     }
 
     @PostMapping
@@ -40,11 +41,15 @@ public class InscriptionController {
             errors.rejectValue("country", "NotBlank");
         }
         if (errors.hasErrors()) {
-            model.addAttribute("title", "Hecathlon");
-            model.addAttribute("countries", ValidationRules.COUNTRIES);
-            return "login";
+            return formPage(model);
         }
         accountService.register(form);
         return "redirect:/login?registered";
+    }
+
+    private String formPage(Model model) {
+        model.addAttribute("title", "Hecathlon");
+        model.addAttribute("countries", ValidationRules.COUNTRIES);
+        return "inscription";
     }
 }

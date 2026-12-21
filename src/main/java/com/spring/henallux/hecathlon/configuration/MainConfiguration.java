@@ -7,6 +7,7 @@ import org.springframework.validation.DefaultMessageCodesResolver;
 import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.handler.MappedInterceptor;
 import org.springframework.web.servlet.i18n.CookieLocaleResolver;
 import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
 
@@ -37,6 +38,11 @@ public class MainConfiguration implements WebMvcConfigurer {
 
         interceptor.setParamName("lang");
         registry.addInterceptor(interceptor);
+    }
+
+    @Bean
+    public MappedInterceptor cartInterceptor(CartCookieInterceptor interceptor) {
+        return new MappedInterceptor(null, new String[]{"/css/**", "/images/**", "/js/**"}, interceptor);
     }
 
     @Bean

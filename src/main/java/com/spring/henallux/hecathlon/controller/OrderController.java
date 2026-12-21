@@ -138,33 +138,18 @@ public class OrderController {
             return "checkout-review";
         }
         Order order = orderService.placeOrder(user.getUsername(), cart, delivery);
-        sessionStatus.setComplete();
-        return "redirect:/commande/" + order.getId() + "/paiement";
+        sessionStatus.setComplete(); // la commande remplace le panier : un nouvel essai ne crée pas de doublon
+        return redirectToPayment(order);
     }
 
-    @GetMapping("/{orderId}/paiement")
-    public String payment(Model model, @PathVariable Long orderId, @AuthenticationPrincipal User user) {
-        Order order = findOrder(orderId, user);
-        if (order.getStatus().isPaid()) {
-            return "redirect:/commande/confirmation/" + orderId;
-        }
-        model.addAttribute("title", "Hecathlon");
-        model.addAttribute("order", order);
-        return "checkout-payment";
-    }
-
+    // Payer une commande dont le paiement n'a pas abouti
     @PostMapping("/{orderId}/paiement")
     public String pay(@PathVariable Long orderId, @AuthenticationPrincipal User user) {
         Order order = findOrder(orderId, user);
         if (order.getStatus().isPaid()) {
-            return "redirect:/commande/confirmation/" + orderId;
+            return "redirect:/compte/commandes/" + orderId;
         }
-        String base = ServletUriComponentsBuilder.fromCurrentContextPath().path("/commande/" + orderId + "/paiement").toUriString();
-        try {
-            return "redirect:" + orderService.startPayment(order, base + "/retour", base + "/annulation");
-        } catch (PaymentException e) {
-            return "redirect:/commande/" + orderId + "/paiement?indisponible";
-        }
+        return redirectToPayment(order);
     }
 
     @GetMapping("/{orderId}/paiement/retour")
@@ -172,30 +157,42 @@ public class OrderController {
                                 @RequestParam(name = "token", required = false) String paymentId,
                                 @AuthenticationPrincipal User user) {
         Order order = findOrder(orderId, user);
+        if (order.getStatus().isPaid()) {
+            return "redirect:/commande/confirmation/" + orderId;
+        }
         try {
             if (orderService.completePayment(order, paymentId)) {
                 return "redirect:/commande/confirmation/" + orderId;
             }
         } catch (PaymentException e) {
-            return "redirect:/commande/" + orderId + "/paiement?echec";
+            return "redirect:/compte/commandes/" + orderId + "?echec";
         }
-        return "redirect:/commande/" + orderId + "/paiement?echec";
+        return "redirect:/compte/commandes/" + orderId + "?echec";
     }
 
     @GetMapping("/{orderId}/paiement/annulation")
     public String paymentCancelled(@PathVariable Long orderId) {
-        return "redirect:/commande/" + orderId + "/paiement?annule";
+        return "redirect:/compte/commandes/" + orderId + "?annule";
     }
 
     @GetMapping("/confirmation/{orderId}")
     public String confirmation(Model model, @PathVariable Long orderId, @AuthenticationPrincipal User user) {
         Order order = findOrder(orderId, user);
         if (!order.getStatus().isPaid()) {
-            return "redirect:/commande/" + orderId + "/paiement";
+            return "redirect:/compte/commandes/" + orderId;
         }
         model.addAttribute("title", "Hecathlon");
         model.addAttribute("order", order);
         return "checkout-confirmation";
+    }
+
+    private String redirectToPayment(Order order) {
+        String base = ServletUriComponentsBuilder.fromCurrentContextPath().path("/commande/" + order.getId() + "/paiement").toUriString();
+        try {
+            return "redirect:" + orderService.startPayment(order, base + "/retour", base + "/annulation");
+        } catch (PaymentException e) {
+            return "redirect:/compte/commandes/" + order.getId() + "?indisponible";
+        }
     }
 
     private Order findOrder(Long orderId, User user) {

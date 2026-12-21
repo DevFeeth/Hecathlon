@@ -15,8 +15,8 @@ class OrderStatusTest {
     }
 
     @Test
-    void onlyDeliveredOrdersAreFinished() {
-        assertTrue(OrderStatus.PENDING_PAYMENT.isInProgress());
+    void paidOrdersAreInProgressUntilDelivery() {
+        assertFalse(OrderStatus.PENDING_PAYMENT.isInProgress());
         assertTrue(OrderStatus.SHIPPED.isInProgress());
         assertFalse(OrderStatus.DELIVERED.isInProgress());
     }

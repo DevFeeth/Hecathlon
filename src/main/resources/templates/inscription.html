@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html
+        lang="fr"
+        xmlns:th="http://www.thymeleaf.org"
+        xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+        layout:decorate="~{layout/layout.html}">
+<head>
+    <meta charset="UTF-8">
+    <title></title>
+</head>
+<body>
+<main layout:fragment="main-content">
+
+    <section class="container auth">
+        <img class="auth-photo" th:src="@{/images/sports/running.jpg}" alt="">
+
+        <div class="auth-panel">
+            <h1 th:text="#{inscription.heading}">Créer un compte</h1>
+            <p class="muted">
+                <span th:text="#{inscription.hasAccount}">Déjà un compte ?</span>
+                <a class="link" th:href="@{/login}" th:text="#{login.heading}">Se connecter</a>
+            </p>
+
+            <form class="form" th:action="@{/inscription}" th:object="${registrationForm}" method="post" novalidate>
+                <div class="form-row">
+                    <label>
+                        <span th:text="#{user.firstName} + ' *'">Prénom *</span>
+                        <input type="text" th:field="*{firstName}" autocomplete="given-name">
+                        <small class="field-error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></small>
+                    </label>
+                    <label>
+                        <span th:text="#{user.lastName} + ' *'">Nom *</span>
+                        <input type="text" th:field="*{lastName}" autocomplete="family-name">
+                        <small class="field-error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></small>
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label>
+                        <span th:text="#{user.email} + ' *'">Adresse e-mail *</span>
+                        <input type="email" th:field="*{email}" autocomplete="email">
+                        <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+                    </label>
+                    <label>
+                        <span th:text="#{checkout.phone} + ' *'">Téléphone *</span>
+                        <input type="tel" th:field="*{phone}" autocomplete="tel" inputmode="numeric" placeholder="0470123456">
+                        <small class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></small>
+                    </label>
+                </div>
+                <div class="form-row">
+                    <label>
+                        <span th:text="#{user.password} + ' *'">Mot de passe *</span>
+                        <input type="password" name="password" autocomplete="new-password">
+                        <small class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small>
+                    </label>
+                    <label>
+                        <span th:text="#{inscription.confirmPassword} + ' *'">Confirmer le mot de passe *</span>
+                        <input type="password" name="confirmPassword" autocomplete="new-password">
+                        <small class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></small>
+                    </label>
+                </div>
+                <small class="muted" th:text="#{inscription.passwordHint}">8 caractères minimum, une majuscule et un chiffre.</small>
+
+                <h2 th:text="#{inscription.deliveryAddress}">Adresse de livraison</h2>
+                <label>
+                    <span th:text="#{checkout.street} + ' *'">Adresse *</span>
+                    <input type="text" th:field="*{address}" autocomplete="street-address">
+                    <small class="field-error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></small>
+                </label>
+                <label>
+                    <span th:text="#{checkout.complement}">Complément d'adresse</span>
+                    <input type="text" th:field="*{addressComplement}" th:placeholder="#{checkout.complement.hint}">
+                    <small class="field-error" th:if="${#fields.hasErrors('addressComplement')}" th:errors="*{addressComplement}"></small>
+                </label>
+                <div class="form-row">
+                    <label>
+                        <span th:text="#{checkout.postalCode} + ' *'">Code postal *</span>
+                        <input type="text" th:field="*{postalCode}" autocomplete="postal-code" inputmode="numeric">
+                        <small class="field-error" th:if="${#fields.hasErrors('postalCode')}" th:errors="*{postalCode}"></small>
+                    </label>
+                    <label>
+                        <span th:text="#{checkout.city} + ' *'">Ville *</span>
+                        <input type="text" th:field="*{city}" autocomplete="address-level2">
+                        <small class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></small>
+                    </label>
+                </div>
+                <label>
+                    <span th:text="#{checkout.country} + ' *'">Pays *</span>
+                    <select th:field="*{country}">
+                        <option th:each="c : ${countries}" th:value="${c}" th:text="${c}">Belgique</option>
+                    </select>
+                    <small class="field-error" th:if="${#fields.hasErrors('country')}" th:errors="*{country}"></small>
+                </label>
+
+                <label class="check">
+                    <input type="checkbox" th:field="*{newsletter}">
+                    <span th:text="#{inscription.newsletter}">Newsletter</span>
+                </label>
+                <label class="check">
+                    <input type="checkbox" th:field="*{acceptTerms}">
+                    <span th:text="#{inscription.terms}">J'accepte les conditions d'utilisation. *</span>
+                </label>
+                <p th:replace="~{fragments/fragments.html :: legalLinks}"></p>
+                <small class="field-error" th:if="${#fields.hasErrors('acceptTerms')}" th:errors="*{acceptTerms}"></small>
+                <button class="btn btn-primary btn-block" type="submit" th:text="#{inscription.submit}">Créer mon compte</button>
+                <small class="muted" th:text="#{inscription.required}">* Champs obligatoires.</small>
+            </form>
+        </div>
+    </section>
+
+</main>
+</body>
+</html>

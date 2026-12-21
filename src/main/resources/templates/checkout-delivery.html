@@ -103,8 +103,8 @@
             </div>
 
             <div class="checkout-actions">
-                <a class="link" th:href="@{/panier}" th:text="'← ' + #{checkout.backToCart}">← Retour au panier</a>
-                <button class="btn btn-primary" type="submit" th:text="#{checkout.toPayment} + ' →'">Continuer vers le paiement →</button>
+                <a class="btn btn-outline" th:href="@{/panier}" th:text="#{checkout.backToCart}">Retour au panier</a>
+                <button class="btn btn-primary" type="submit" th:text="#{checkout.toPayment}">Continuer vers le paiement</button>
             </div>
             <small class="muted" th:text="#{checkout.required}">* Champs obligatoires.</small>
         </form>

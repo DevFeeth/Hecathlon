@@ -1,5 +1,6 @@
 package com.spring.henallux.hecathlon.configuration;
 
+import com.spring.henallux.hecathlon.constants.Constants;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,7 +24,7 @@ public class WebSecurityConfiguration {
 												   @Value("${hecathlon.remember-me-key}") String rememberMeKey) throws Exception {
 		http
 				.authorizeHttpRequests(requests -> requests
-						.requestMatchers("/", "/css/**", "/images/**", "/js/**", "/a-propos", "/sports", "/sports/**", "/produits/**", "/panier", "/panier/**", "/inscription", "/error", LOGIN_PAGE_URL).permitAll()
+						.requestMatchers("/", "/css/**", "/images/**", "/js/**", "/a-propos", "/confidentialite", "/cookies", "/conditions-generales", "/mentions-legales", "/sports", "/sports/**", "/produits/**", "/panier", "/panier/**", "/inscription", "/error", LOGIN_PAGE_URL).permitAll()
 						.anyRequest().authenticated()
 				)
 				.formLogin(form -> form
@@ -43,6 +44,7 @@ public class WebSecurityConfiguration {
 				.logout(logout -> logout
 						.logoutUrl("/logout")
 						.logoutSuccessUrl("/")
+						.deleteCookies(Constants.CART_COOKIE)
 						.permitAll()
 				);
 

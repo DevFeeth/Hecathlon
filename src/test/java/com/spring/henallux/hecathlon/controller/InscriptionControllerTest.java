@@ -5,6 +5,7 @@ import com.spring.henallux.hecathlon.configuration.MainConfiguration;
 import com.spring.henallux.hecathlon.configuration.WebSecurityConfiguration;
 import com.spring.henallux.hecathlon.model.RegistrationForm;
 import com.spring.henallux.hecathlon.services.AccountService;
+import com.spring.henallux.hecathlon.services.ProductService;
 import com.spring.henallux.hecathlon.services.SportService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,6 +40,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class InscriptionControllerTest {
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private ProductService productService;
 
     @MockitoBean
     private AccountService accountService;
@@ -81,7 +85,7 @@ class InscriptionControllerTest {
         when(accountService.isEmailTaken("alex@example.com")).thenReturn(true);
 
         mockMvc.perform(signUp())
-                .andExpect(view().name("login"))
+                .andExpect(view().name("inscription"))
                 .andExpect(model().attributeHasFieldErrorCode("registrationForm", "email", "email.taken"));
         verify(accountService, never()).register(any());
     }
@@ -119,13 +123,19 @@ class InscriptionControllerTest {
     }
 
     @Test
-    void loginPageShowsBothForms() throws Exception {
-        mockMvc.perform(get("/inscription")).andExpect(redirectedUrl("/login#inscription"));
+    void loginPageLinksToSignUp() throws Exception {
         mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("name=\"remember-me\"")))
+                .andExpect(content().string(containsString("href=\"/inscription\"")));
+    }
+
+    @Test
+    void signUpPageShowsTheForm() throws Exception {
+        mockMvc.perform(get("/inscription"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Créer un compte")))
                 .andExpect(content().string(containsString("name=\"confirmPassword\"")))
-                .andExpect(content().string(containsString("name=\"phone\"")))
-                .andExpect(content().string(containsString("name=\"remember-me\"")));
+                .andExpect(content().string(containsString("name=\"phone\"")));
     }
 }
