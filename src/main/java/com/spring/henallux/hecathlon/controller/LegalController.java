@@ -26,7 +26,6 @@ public class LegalController {
         return legalPage(model, "notice", 5);
     }
 
-    // Les textes sont dans les traductions : legal.<page>.<numéro>.title et legal.<page>.<numéro>.text
     private String legalPage(Model model, String page, int sectionCount) {
         model.addAttribute("title", "Hecathlon");
         model.addAttribute("page", page);

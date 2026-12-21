@@ -3,9 +3,11 @@ package com.spring.henallux.hecathlon;
 import com.spring.henallux.hecathlon.model.Product;
 import com.spring.henallux.hecathlon.model.ProductType;
 import com.spring.henallux.hecathlon.model.Sport;
+import com.spring.henallux.hecathlon.model.Translation;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 public final class TestCatalog {
     public static final ProductType SHOES = type("shoes", "Chaussures", "Shoes", 1);
@@ -14,15 +16,20 @@ public final class TestCatalog {
 
     private TestCatalog() {}
 
+    private static Translation translation(String name, String description, String longDescription) {
+        Translation translation = new Translation();
+        translation.setName(name);
+        translation.setDescription(description);
+        translation.setLongDescription(longDescription);
+        return translation;
+    }
+
     public static Sport sport(String id, String nameFr, String nameEn, int position) {
         Sport sport = new Sport();
         sport.setId(id);
-        sport.setNameFr(nameFr);
-        sport.setNameEn(nameEn);
-        sport.setTaglineFr("Accroche " + nameFr);
-        sport.setTaglineEn("Tagline " + nameEn);
-        sport.setDescriptionFr("Description " + nameFr);
-        sport.setDescriptionEn("Description " + nameEn);
+        sport.setTranslations(Map.of(
+                "fr", translation(nameFr, "Description " + nameFr, null),
+                "en", translation(nameEn, "Description " + nameEn, null)));
         sport.setImage("/images/sports/" + id + ".jpg");
         sport.setPosition(position);
         return sport;
@@ -39,8 +46,7 @@ public final class TestCatalog {
     public static ProductType type(String id, String nameFr, String nameEn, int position) {
         ProductType type = new ProductType();
         type.setId(id);
-        type.setNameFr(nameFr);
-        type.setNameEn(nameEn);
+        type.setTranslations(Map.of("fr", translation(nameFr, null, null), "en", translation(nameEn, null, null)));
         type.setPosition(position);
         return type;
     }
@@ -48,12 +54,10 @@ public final class TestCatalog {
     public static Product product(String id, String name, String sportId, ProductType type, String price, String oldPrice, String... sizes) {
         Product product = new Product();
         product.setId(id);
-        product.setName(name);
+        product.setTranslations(Map.of("fr", translation(name, "Points forts " + id, "Description de " + name)));
         product.setBrand("Élan");
         product.setSportId(sportId);
         product.setType(type);
-        product.setDescription("Points forts " + id);
-        product.setLongDescription("Description de " + name);
         product.setPrice(new BigDecimal(price));
         product.setOldPrice(oldPrice == null ? null : new BigDecimal(oldPrice));
         product.setImage("/images/products/" + id + ".jpg");

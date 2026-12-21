@@ -5,7 +5,9 @@ import jakarta.persistence.*;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Entity
 @Table(name = "product")
@@ -13,9 +15,6 @@ public class ProductEntity implements Serializable {
     @Id
     @Column(name = "id", length = 40)
     private String id;
-
-    @Column(name = "name", nullable = false, length = 120)
-    private String name;
 
     @Column(name = "brand", nullable = false, length = 60)
     private String brand;
@@ -27,12 +26,6 @@ public class ProductEntity implements Serializable {
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "type_id", nullable = false)
     private ProductTypeEntity type;
-
-    @Column(name = "short_description", length = 120)
-    private String description;
-
-    @Column(name = "description", length = 1000)
-    private String longDescription;
 
     @Column(name = "price", nullable = false, precision = 10, scale = 2)
     private BigDecimal price;
@@ -52,22 +45,20 @@ public class ProductEntity implements Serializable {
     @Column(name = "position", nullable = false)
     private int position;
 
+    @OneToMany(mappedBy = "product", fetch = FetchType.EAGER)
+    @MapKey(name = "locale")
+    private Map<String, ProductTranslationEntity> translations = new HashMap<>();
+
     public ProductEntity() {}
 
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
     public String getBrand() { return brand; }
     public void setBrand(String brand) { this.brand = brand; }
     public SportEntity getSport() { return sport; }
     public void setSport(SportEntity sport) { this.sport = sport; }
     public ProductTypeEntity getType() { return type; }
     public void setType(ProductTypeEntity type) { this.type = type; }
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public String getLongDescription() { return longDescription; }
-    public void setLongDescription(String longDescription) { this.longDescription = longDescription; }
     public BigDecimal getPrice() { return price; }
     public void setPrice(BigDecimal price) { this.price = price; }
     public BigDecimal getOldPrice() { return oldPrice; }
@@ -78,4 +69,6 @@ public class ProductEntity implements Serializable {
     public void setSizes(List<String> sizes) { this.sizes = sizes; }
     public int getPosition() { return position; }
     public void setPosition(int position) { this.position = position; }
+    public Map<String, ProductTranslationEntity> getTranslations() { return translations; }
+    public void setTranslations(Map<String, ProductTranslationEntity> translations) { this.translations = translations; }
 }

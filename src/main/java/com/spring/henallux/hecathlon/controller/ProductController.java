@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Locale;
+
 @Controller
 @RequestMapping("/produits")
 public class ProductController {
@@ -25,11 +27,11 @@ public class ProductController {
     }
 
     @GetMapping("/{productId}")
-    public String product(Model model, @PathVariable String productId) {
+    public String product(Model model, @PathVariable String productId, Locale locale) {
         Product product = productService.findById(productId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        model.addAttribute("title", product.getName() + " | Hecathlon");
+        model.addAttribute("title", product.getName(locale.getLanguage()) + " | Hecathlon");
         model.addAttribute("product", product);
         model.addAttribute("sport", sportService.findById(product.getSportId()).orElseThrow());
         return "product";

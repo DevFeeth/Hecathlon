@@ -20,7 +20,7 @@
                 <div th:replace="~{fragments/fragments.html :: media(${p.image}, ${p.sportId})}"></div>
                 <div>
                     <p class="kicker muted" th:text="${p.brand}">Marque</p>
-                    <p class="summary-line-name" th:text="${p.name}">Produit</p>
+                    <p class="summary-line-name" th:text="${p.getName(#locale.language)}">Produit</p>
                     <small class="muted" th:if="${line.size != null}" th:text="#{cart.size(${line.size})}">Taille M</small>
                     <p class="summary-line-qty">
                         <small th:text="#{checkout.qty(${line.quantity})}">Qté : 1</small>

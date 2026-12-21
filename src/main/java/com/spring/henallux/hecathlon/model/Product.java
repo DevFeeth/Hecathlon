@@ -4,16 +4,16 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Product implements Serializable {
     private String id;
-    private String name;
+    private Map<String, Translation> translations = new HashMap<>();
     private String brand;
     private String sportId;
     private ProductType type;
-    private String description;
-    private String longDescription;
     private BigDecimal price;
     private BigDecimal oldPrice;
     private String image;
@@ -30,22 +30,22 @@ public class Product implements Serializable {
                 .intValue();
     }
 
+    public String getName(String language) { return Translation.find(translations, language).getName(); }
+    public String getDescription(String language) { return Translation.find(translations, language).getDescription(); }
+    public String getLongDescription(String language) { return Translation.find(translations, language).getLongDescription(); }
+
     public String getReference() { return id.toUpperCase(); }
 
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public Map<String, Translation> getTranslations() { return translations; }
+    public void setTranslations(Map<String, Translation> translations) { this.translations = translations; }
     public String getBrand() { return brand; }
     public void setBrand(String brand) { this.brand = brand; }
     public String getSportId() { return sportId; }
     public void setSportId(String sportId) { this.sportId = sportId; }
     public ProductType getType() { return type; }
     public void setType(ProductType type) { this.type = type; }
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public String getLongDescription() { return longDescription; }
-    public void setLongDescription(String longDescription) { this.longDescription = longDescription; }
     public BigDecimal getPrice() { return price; }
     public void setPrice(BigDecimal price) { this.price = price; }
     public BigDecimal getOldPrice() { return oldPrice; }

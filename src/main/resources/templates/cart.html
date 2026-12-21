@@ -47,7 +47,7 @@
                 </a>
                 <div class="cart-line-info">
                     <p class="kicker muted" th:text="${p.brand}">Marque</p>
-                    <h2><a th:href="@{/produits/{id}(id=${p.id})}" th:text="${p.name}">Produit</a></h2>
+                    <h2><a th:href="@{/produits/{id}(id=${p.id})}" th:text="${p.getName(#locale.language)}">Produit</a></h2>
                     <small class="muted" th:if="${line.size != null}" th:text="#{cart.size(${line.size})}">Taille 42</small>
                     <small class="muted" th:text="#{cart.unitPrice(${#numbers.formatDecimal(p.price, 1, 2, 'COMMA')})}">Prix unitaire : 0,00 €</small>
                     <div class="cart-line-actions">

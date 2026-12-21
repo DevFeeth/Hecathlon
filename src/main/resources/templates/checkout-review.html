@@ -41,7 +41,7 @@
                 <div th:replace="~{fragments/fragments.html :: media(${p.image}, ${p.sportId})}"></div>
                 <div class="cart-line-info">
                     <p class="kicker muted" th:text="${p.brand}">Marque</p>
-                    <h3 th:text="${p.name}">Produit</h3>
+                    <h3 th:text="${p.getName(#locale.language)}">Produit</h3>
                     <small class="muted" th:if="${line.size != null}" th:text="#{cart.size(${line.size})}">Taille M</small>
                     <small class="muted" th:text="#{cart.unitPrice(${#numbers.formatDecimal(p.price, 1, 2, 'COMMA')})}">Prix unitaire</small>
                     <small th:text="#{checkout.qty(${line.quantity})}">Qté : 1</small>

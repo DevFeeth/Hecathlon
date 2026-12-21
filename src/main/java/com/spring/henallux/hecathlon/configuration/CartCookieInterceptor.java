@@ -22,10 +22,6 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.stream.Collectors;
 
-/**
- * Garde une copie du panier dans un cookie de 30 minutes, renouvelé à chaque page.
- * Le cookie ne contient que les articles, tailles et quantités : les prix viennent toujours de la base de données.
- */
 @Component
 public class CartCookieInterceptor implements HandlerInterceptor {
     public static final Duration LIFETIME = Duration.ofMinutes(30);
@@ -64,7 +60,6 @@ public class CartCookieInterceptor implements HandlerInterceptor {
         return session == null ? null : (Cart) session.getAttribute(Constants.CART);
     }
 
-    // Une ligne par article : identifiant, taille (vide si l'article n'en a pas) et quantité, séparés par des tabulations
     private static String write(Cart cart) {
         String text = cart.getLines().stream()
                 .map(CartCookieInterceptor::writeLine)
@@ -76,7 +71,6 @@ public class CartCookieInterceptor implements HandlerInterceptor {
         return line.getProduct().getId() + "\t" + (line.getSize() == null ? "" : line.getSize()) + "\t" + line.getQuantity();
     }
 
-    // Le cookie peut avoir été modifié par le visiteur : tout ce qui n'est pas valide est ignoré
     private Cart read(String value) {
         Cart cart = new Cart();
         try {
@@ -107,7 +101,7 @@ public class CartCookieInterceptor implements HandlerInterceptor {
 
     private static void addCookie(HttpServletRequest request, HttpServletResponse response, String value, Duration maxAge) {
         ResponseCookie cookie = ResponseCookie.from(Constants.CART_COOKIE, value)
-                .path(request.getContextPath().isEmpty() ? "/" : request.getContextPath()) // même chemin que la déconnexion, sinon le navigateur garde le cookie
+                .path(request.getContextPath().isEmpty() ? "/" : request.getContextPath())
                 .maxAge(maxAge)
                 .httpOnly(true)
                 .secure(true)

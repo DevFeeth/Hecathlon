@@ -36,7 +36,7 @@ public class OrderService {
         return mode == DeliveryMode.STORE ? BigDecimal.ZERO : cart.getDeliveryCost();
     }
 
-    public Order placeOrder(String customerEmail, Cart cart, DeliveryForm delivery) {
+    public Order placeOrder(String customerEmail, Cart cart, DeliveryForm delivery, String language) {
         if (cart.isEmpty()) {
             throw new IllegalStateException("Cannot order an empty cart");
         }
@@ -62,7 +62,7 @@ public class OrderService {
         for (CartLine cartLine : cart.getLines()) {
             OrderLine line = new OrderLine();
             line.setProductId(cartLine.getProduct().getId());
-            line.setProductName(cartLine.getProduct().getName());
+            line.setProductName(cartLine.getProduct().getName(language));
             line.setBrand(cartLine.getProduct().getBrand());
             line.setImage(cartLine.getProduct().getImage());
             line.setSize(cartLine.getSize());

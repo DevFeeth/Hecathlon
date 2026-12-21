@@ -24,6 +24,13 @@ class ProductTest {
     }
 
     @Test
+    void nameFollowsTheLanguageAndFallsBackToFrench() {
+        assertEquals("Shoes", TestCatalog.SHOES.getName("en"));
+        assertEquals("Chaussures", TestCatalog.SHOES.getName("de"));
+        assertEquals("Chaussures running homme Pace 500", TestCatalog.pace500().getName("en"));
+    }
+
+    @Test
     void referenceIsTheUpperCaseId() {
         assertEquals("PACE-500", TestCatalog.pace500().getReference());
     }
