@@ -1,34 +1,21 @@
 package com.spring.henallux.hecathlon.model;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class Sport {
     private String id;
-    private String nameFr;
-    private String nameEn;
-    private String taglineFr;
-    private String taglineEn;
-    private String descriptionFr;
-    private String descriptionEn;
+    private Map<String, Translation> translations = new HashMap<>();
     private String image;
     private int position;
 
-    public String getName(String language) { return "en".equals(language) ? nameEn : nameFr; }
-    public String getTagline(String language) { return "en".equals(language) ? taglineEn : taglineFr; }
-    public String getDescription(String language) { return "en".equals(language) ? descriptionEn : descriptionFr; }
+    public String getName(String language) { return Translation.find(translations, language).getName(); }
+    public String getDescription(String language) { return Translation.find(translations, language).getDescription(); }
 
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
-    public String getNameFr() { return nameFr; }
-    public void setNameFr(String nameFr) { this.nameFr = nameFr; }
-    public String getNameEn() { return nameEn; }
-    public void setNameEn(String nameEn) { this.nameEn = nameEn; }
-    public String getTaglineFr() { return taglineFr; }
-    public void setTaglineFr(String taglineFr) { this.taglineFr = taglineFr; }
-    public String getTaglineEn() { return taglineEn; }
-    public void setTaglineEn(String taglineEn) { this.taglineEn = taglineEn; }
-    public String getDescriptionFr() { return descriptionFr; }
-    public void setDescriptionFr(String descriptionFr) { this.descriptionFr = descriptionFr; }
-    public String getDescriptionEn() { return descriptionEn; }
-    public void setDescriptionEn(String descriptionEn) { this.descriptionEn = descriptionEn; }
+    public Map<String, Translation> getTranslations() { return translations; }
+    public void setTranslations(Map<String, Translation> translations) { this.translations = translations; }
     public String getImage() { return image; }
     public void setImage(String image) { this.image = image; }
     public int getPosition() { return position; }

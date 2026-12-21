@@ -54,7 +54,6 @@ class LegalControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(lastSection)))
                 .andExpect(content().string(containsString("href=\"" + url + "\"")))
-                // une clé de traduction manquante s'affiche telle quelle
                 .andExpect(content().string(not(containsString("legal."))));
     }
 }

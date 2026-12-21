@@ -31,6 +31,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 
 @Controller
 @RequestMapping("/commande")
@@ -125,6 +126,7 @@ public class OrderController {
                           @SessionAttribute(name = Constants.DELIVERY, required = false) DeliveryForm delivery,
                           @RequestParam(defaultValue = "false") boolean acceptTerms,
                           @AuthenticationPrincipal User user,
+                          Locale locale,
                           SessionStatus sessionStatus) {
         if (cart.isEmpty()) {
             return "redirect:/panier";
@@ -137,12 +139,11 @@ public class OrderController {
             addCartSummary(model, cart, delivery.getDeliveryMode());
             return "checkout-review";
         }
-        Order order = orderService.placeOrder(user.getUsername(), cart, delivery);
-        sessionStatus.setComplete(); // la commande remplace le panier : un nouvel essai ne crée pas de doublon
+        Order order = orderService.placeOrder(user.getUsername(), cart, delivery, locale.getLanguage());
+        sessionStatus.setComplete();
         return redirectToPayment(order);
     }
 
-    // Payer une commande dont le paiement n'a pas abouti
     @PostMapping("/{orderId}/paiement")
     public String pay(@PathVariable Long orderId, @AuthenticationPrincipal User user) {
         Order order = findOrder(orderId, user);

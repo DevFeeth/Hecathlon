@@ -79,7 +79,7 @@ class OrderServiceTest {
 
     @Test
     void orderIsSavedBeforePaymentWithHomeDeliveryCost() {
-        Order order = orderService.placeOrder("alex@example.com", cartWithTwoBalls(), delivery(DeliveryMode.HOME));
+        Order order = orderService.placeOrder("alex@example.com", cartWithTwoBalls(), delivery(DeliveryMode.HOME), "fr");
 
         assertEquals(OrderStatus.PENDING_PAYMENT, order.getStatus());
         assertEquals(new BigDecimal("49.98"), order.getSubtotal());
@@ -93,7 +93,7 @@ class OrderServiceTest {
 
     @Test
     void storePickupIsFreeAndKeepsNoAddress() {
-        Order order = orderService.placeOrder("alex@example.com", cartWithTwoBalls(), delivery(DeliveryMode.STORE));
+        Order order = orderService.placeOrder("alex@example.com", cartWithTwoBalls(), delivery(DeliveryMode.STORE), "fr");
 
         assertEquals(BigDecimal.ZERO, order.getDeliveryCost());
         assertNull(order.getAddress());
@@ -111,7 +111,7 @@ class OrderServiceTest {
     @Test
     void emptyCartCannotBeOrdered() {
         assertThrows(IllegalStateException.class,
-                () -> orderService.placeOrder("alex@example.com", new Cart(), delivery(DeliveryMode.HOME)));
+                () -> orderService.placeOrder("alex@example.com", new Cart(), delivery(DeliveryMode.HOME), "fr"));
     }
 
     @Test

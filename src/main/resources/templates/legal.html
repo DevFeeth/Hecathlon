@@ -34,7 +34,6 @@
             <p class="muted" th:text="#{legal.updated}">Dernière mise à jour</p>
             <p class="legal-intro" th:text="#{${'legal.' + page + '.intro'}}">Introduction</p>
 
-            <!-- Dans un texte, la première partie est un paragraphe et les suivantes (après un |) forment une liste -->
             <section th:each="n : ${#numbers.sequence(1, sectionCount)}"
                      th:with="parts=${#strings.listSplit(#messages.msg('legal.' + page + '.' + n + '.text'), '|')}">
                 <h2 th:text="${n} + '. ' + #{${'legal.' + page + '.' + n + '.title'}}">1. Titre</h2>

@@ -20,7 +20,7 @@
             <span aria-hidden="true">/</span>
             <a th:href="@{/sports/{id}(id=${sport.id}, categorie=${p.type.id})}" th:text="${categoryName}">Catégorie</a>
             <span aria-hidden="true">/</span>
-            <span aria-current="page" th:text="${p.name}">Produit</span>
+            <span aria-current="page" th:text="${p.getName(#locale.language)}">Produit</span>
         </nav>
     </div>
 
@@ -31,7 +31,7 @@
 
         <div class="product-info">
             <p class="kicker accent" th:text="${p.brand} + ' • ' + #{product.ref} + ' ' + ${p.reference}">Marque • Réf.</p>
-            <h1 th:text="${p.name}">Produit</h1>
+            <h1 th:text="${p.getName(#locale.language)}">Produit</h1>
 
             <div class="product-price">
                 <p th:replace="~{fragments/fragments.html :: price(${p})}"></p>
@@ -39,7 +39,7 @@
             </div>
             <small class="muted" th:text="#{product.vatIncluded}">Prix TTC</small>
 
-            <p class="product-description" th:text="${p.longDescription}">Description</p>
+            <p class="product-description" th:text="${p.getLongDescription(#locale.language)}">Description</p>
 
             <form class="product-buy" th:action="@{/panier/ajouter}" method="post">
                 <p class="alert alert-error" th:if="${param.quantite != null}" th:text="#{quantity.invalid}">Quantité invalide.</p>

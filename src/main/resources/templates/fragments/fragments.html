@@ -63,8 +63,8 @@
             <span class="badge sale" th:if="${p.discountPercent > 0}" th:text="'-' + ${p.discountPercent} + ' %'">-10 %</span>
         </div>
         <p class="kicker muted" th:text="${p.brand}">Marque</p>
-        <h3 th:text="${p.name}">Produit</h3>
-        <small th:text="${p.description}">Description</small>
+        <h3 th:text="${p.getName(#locale.language)}">Produit</h3>
+        <small th:text="${p.getDescription(#locale.language)}">Description</small>
         <p th:replace="~{fragments/fragments.html :: price(${p})}"></p>
 </a>
 
