@@ -8,8 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OrderStatusTest {
     @Test
-    void onlyPendingOrdersAreUnpaid() {
+    void pendingAndCancelledOrdersAreUnpaid() {
         assertFalse(OrderStatus.PENDING_PAYMENT.isPaid());
+        assertFalse(OrderStatus.CANCELLED.isPaid());
+        assertFalse(OrderStatus.CANCELLED.isInProgress());
         assertTrue(OrderStatus.CONFIRMED.isPaid());
         assertTrue(OrderStatus.DELIVERED.isPaid());
     }

@@ -270,6 +270,21 @@ class OrderControllerTest {
         verify(paymentGateway).createPayment(anyString(), any(), anyString(), anyString());
     }
 
+    @Test
+    void pendingOrderCanBeCancelled() throws Exception {
+        startPayment();
+
+        mockMvc.perform(cancel(7)).andExpect(redirectedUrl("/compte/commandes/7"));
+        assertEquals(OrderStatus.CANCELLED, stored.get().getStatus());
+
+        mockMvc.perform(payAgain(7)).andExpect(redirectedUrl("/compte/commandes/7"));
+        verify(paymentGateway).createPayment(anyString(), any(), anyString(), anyString());
+    }
+
+    private MockHttpServletRequestBuilder cancel(long orderId) {
+        return post("/commande/" + orderId + "/annulation").with(csrf()).with(user(customer)).session(session);
+    }
+
     private MockHttpServletRequestBuilder payAgain(long orderId) {
         return post("/commande/" + orderId + "/paiement").with(csrf()).with(user(customer)).session(session);
     }
@@ -277,6 +292,7 @@ class OrderControllerTest {
     @Test
     void ordersOfOtherCustomersAreNotFound() throws Exception {
         mockMvc.perform(payAgain(8)).andExpect(status().isNotFound());
+        mockMvc.perform(cancel(8)).andExpect(status().isNotFound());
         mockMvc.perform(get("/commande/8/paiement/retour").with(user(customer))).andExpect(status().isNotFound());
         mockMvc.perform(get("/commande/confirmation/8").with(user(customer))).andExpect(status().isNotFound());
     }

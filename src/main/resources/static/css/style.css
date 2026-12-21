@@ -311,6 +311,7 @@ img { max-width: 100%; display: block; }
 .status { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: var(--radius); background: #eef0fb; color: var(--blue); }
 .status-DELIVERED { background: #e7f6ec; color: #1d6b37; }
 .status-PENDING_PAYMENT { background: #fdf1dc; color: #8a5200; }
+.status-CANCELLED { background: #eceef1; color: #4b5160; }
 .unpaid { color: #8a5200; font-weight: 700; }
 .order-card-actions { display: flex; flex-direction: column; gap: 8px; }
 .order-card-actions .btn { text-align: center; }
@@ -320,7 +321,7 @@ img { max-width: 100%; display: block; }
 .error-page .btn { margin-top: 24px; }
 .payment-pending { border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin: 24px 0; }
 .payment-pending h2 { margin: 0 0 8px; }
-.payment-pending .btn { border: 0; cursor: pointer; }
+.payment-pending .btn-primary { border: 0; cursor: pointer; }
 .payment-pending form { margin: 20px 0 12px; }
 
 .account-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }

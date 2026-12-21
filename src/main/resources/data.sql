@@ -1,10 +1,3 @@
-ALTER TABLE product
-    DROP COLUMN IF EXISTS rating,
-    DROP COLUMN IF EXISTS review_count,
-    DROP COLUMN IF EXISTS best_seller,
-    DROP COLUMN IF EXISTS featured,
-    DROP COLUMN IF EXISTS highlighted;
-
 INSERT INTO sport (id, name_fr, name_en, tagline_fr, tagline_en, description_fr, description_en, image, position) VALUES
 ('running', 'Course à pied', 'Running', 'Dès le premier kilomètre', 'From the very first kilometre',
  'Le bon équipement pour chaque foulée. Chaussures, textile et accessoires pour courir plus loin, à votre rythme.',

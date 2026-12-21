@@ -7,11 +7,14 @@ public enum OrderStatus {
     CONFIRMED,
     PREPARED,
     SHIPPED,
-    DELIVERED;
+    DELIVERED,
+    CANCELLED;
 
     public static final List<OrderStatus> TRACKING_STEPS = List.of(CONFIRMED, PREPARED, SHIPPED, DELIVERED);
 
-    public boolean isPaid() { return this != PENDING_PAYMENT; }
+    public boolean isPending() { return this == PENDING_PAYMENT; }
+
+    public boolean isPaid() { return !isPending() && this != CANCELLED; }
 
     public boolean isInProgress() { return isPaid() && this != DELIVERED; }
 

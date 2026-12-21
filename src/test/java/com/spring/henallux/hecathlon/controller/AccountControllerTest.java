@@ -175,6 +175,22 @@ class AccountControllerTest {
     }
 
     @Test
+    void onlyPendingOrdersOfferCancellation() throws Exception {
+        when(orderService.findForCustomer(3L, "alex@example.com"))
+                .thenReturn(Optional.of(order(3, OrderStatus.PENDING_PAYMENT)))
+                .thenReturn(Optional.of(order(3, OrderStatus.CANCELLED)))
+                .thenReturn(Optional.of(order(3, OrderStatus.CONFIRMED)));
+
+        mockMvc.perform(get("/compte/commandes/3").with(user(customer)))
+                .andExpect(content().string(containsString("action=\"/commande/3/annulation\"")));
+        mockMvc.perform(get("/compte/commandes/3").with(user(customer)))
+                .andExpect(content().string(containsString("Cette commande est annulée.")))
+                .andExpect(content().string(not(containsString("action=\"/commande/3/"))));
+        mockMvc.perform(get("/compte/commandes/3").with(user(customer)))
+                .andExpect(content().string(not(containsString("action=\"/commande/3/"))));
+    }
+
+    @Test
     void orderDetailIsOnlyShownToItsCustomer() throws Exception {
         when(orderService.findForCustomer(1L, "alex@example.com")).thenReturn(Optional.of(order(1, OrderStatus.SHIPPED)));
         when(orderService.findForCustomer(2L, "alex@example.com")).thenReturn(Optional.empty());

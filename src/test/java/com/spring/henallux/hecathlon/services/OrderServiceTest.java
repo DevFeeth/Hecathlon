@@ -162,6 +162,30 @@ class OrderServiceTest {
     }
 
     @Test
+    void cancelledOrderCanNoLongerBePaid() {
+        Order order = pendingOrder("PAYPAL-1");
+
+        assertTrue(orderService.cancel(order));
+
+        assertEquals(OrderStatus.CANCELLED, order.getStatus());
+        verify(orderDataAccess).save(order);
+        assertFalse(orderService.completePayment(order, "PAYPAL-1"));
+        verify(paymentGateway, never()).capture(anyString());
+        assertThrows(IllegalStateException.class, () -> orderService.startPayment(order, "back", "cancel"));
+    }
+
+    @Test
+    void paidOrderCannotBeCancelled() {
+        Order order = pendingOrder("PAYPAL-1");
+        order.setStatus(OrderStatus.CONFIRMED);
+
+        assertFalse(orderService.cancel(order));
+
+        assertEquals(OrderStatus.CONFIRMED, order.getStatus());
+        verify(orderDataAccess, never()).save(any());
+    }
+
+    @Test
     void alreadyPaidOrderIsNotCapturedTwice() {
         Order order = pendingOrder("PAYPAL-1");
         order.setStatus(OrderStatus.CONFIRMED);

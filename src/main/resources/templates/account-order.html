@@ -32,7 +32,7 @@
             <p class="muted"
                th:text="#{account.orderPlaced(${#temporals.format(o.date, 'd MMMM yyyy')}, ${o.itemCount})} + ' · ' + ${#numbers.formatDecimal(o.total, 1, 2, 'COMMA')} + ' €'">Passée le</p>
 
-            <div class="payment-pending" th:unless="${o.status.paid}">
+            <div class="payment-pending" th:if="${o.status.pending}">
                 <p class="alert alert-error" th:if="${param.annule != null}" th:text="#{checkout.payment.cancelled}">Paiement annulé.</p>
                 <p class="alert alert-error" th:if="${param.echec != null}" th:text="#{checkout.payment.failed}">Paiement refusé.</p>
                 <p class="alert alert-error" th:if="${param.indisponible != null}" th:text="#{checkout.payment.unavailable}">PayPal indisponible.</p>
@@ -43,6 +43,14 @@
                             th:text="#{checkout.pay(${#numbers.formatDecimal(o.total, 1, 2, 'COMMA')})}">Payer avec PayPal</button>
                 </form>
                 <small class="muted" th:text="#{checkout.payment.secure}">Vous allez être redirigé vers PayPal.</small>
+                <form th:action="@{/commande/{id}/annulation(id=${o.id})}" method="post">
+                    <button class="btn btn-outline" type="submit" th:text="#{account.cancel}">Annuler la commande</button>
+                </form>
+            </div>
+
+            <div class="payment-pending" th:if="${o.status.name() == 'CANCELLED'}">
+                <h2 th:text="#{account.cancelled.title}">Cette commande est annulée.</h2>
+                <p class="muted" th:text="#{account.cancelled.text}">Aucun montant n'a été débité.</p>
             </div>
 
             <div class="tracking" th:if="${o.status.paid}">

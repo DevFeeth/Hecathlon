@@ -146,10 +146,16 @@ public class OrderController {
     @PostMapping("/{orderId}/paiement")
     public String pay(@PathVariable Long orderId, @AuthenticationPrincipal User user) {
         Order order = findOrder(orderId, user);
-        if (order.getStatus().isPaid()) {
+        if (!order.getStatus().isPending()) {
             return "redirect:/compte/commandes/" + orderId;
         }
         return redirectToPayment(order);
+    }
+
+    @PostMapping("/{orderId}/annulation")
+    public String cancel(@PathVariable Long orderId, @AuthenticationPrincipal User user) {
+        orderService.cancel(findOrder(orderId, user));
+        return "redirect:/compte/commandes/" + orderId;
     }
 
     @GetMapping("/{orderId}/paiement/retour")
