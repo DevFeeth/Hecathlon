@@ -79,8 +79,8 @@ public class OrderService {
     }
 
     public String startPayment(Order order, String returnUrl, String cancelUrl) {
-        if (order.getStatus().isPaid()) {
-            throw new IllegalStateException("Order already paid: " + order.getNumber());
+        if (!order.getStatus().isPending()) {
+            throw new IllegalStateException("Order not awaiting payment: " + order.getNumber());
         }
         PaymentRedirect redirect = paymentGateway.createPayment(order.getNumber(), order.getTotal(), returnUrl, cancelUrl);
         order.setPaymentReference(redirect.paymentId());
@@ -92,7 +92,7 @@ public class OrderService {
         if (order.getStatus().isPaid()) {
             return true;
         }
-        if (paymentId == null || !paymentId.equals(order.getPaymentReference())) {
+        if (!order.getStatus().isPending() || paymentId == null || !paymentId.equals(order.getPaymentReference())) {
             return false;
         }
         PaymentResult result = paymentGateway.capture(paymentId);
@@ -103,6 +103,16 @@ public class OrderService {
         order.setStatus(OrderStatus.CONFIRMED);
         order.setStatusDate(now);
         order.setPaidAt(now);
+        orderDataAccess.save(order);
+        return true;
+    }
+
+    public boolean cancel(Order order) {
+        if (!order.getStatus().isPending()) {
+            return false;
+        }
+        order.setStatus(OrderStatus.CANCELLED);
+        order.setStatusDate(LocalDateTime.now());
         orderDataAccess.save(order);
         return true;
     }

@@ -52,13 +52,13 @@
             </p>
             <small class="accent" th:if="${o.status.inProgress}"
                    th:text="#{${'account.expected.' + mode}(${#temporals.format(o.expectedDeliveryDate, 'd MMMM')})}">Livraison prévue le</small>
-            <small class="unpaid" th:unless="${o.status.paid}" th:text="#{account.unpaid.title}">Cette commande n'est pas encore payée.</small>
+            <small class="unpaid" th:if="${o.status.pending}" th:text="#{account.unpaid.title}">Cette commande n'est pas encore payée.</small>
             <small class="free" th:if="${o.status.name() == 'DELIVERED'}"
                    th:text="#{${'account.done.' + mode}(${#temporals.format(o.statusDate ?: o.date, 'd MMMM')})}">Livrée le</small>
             <small class="muted" th:text="#{${'checkout.mode.' + mode}} + ' · ' + ${o.firstName} + ' ' + ${o.lastName}">Mode · Nom</small>
         </div>
         <div class="order-card-actions">
-            <form th:unless="${o.status.paid}" th:action="@{/commande/{id}/paiement(id=${o.id})}" method="post">
+            <form th:if="${o.status.pending}" th:action="@{/commande/{id}/paiement(id=${o.id})}" method="post">
                 <button class="btn btn-primary btn-block" type="submit" th:text="#{account.pay}">Payer</button>
             </form>
             <a class="btn btn-outline" th:href="@{/compte/commandes/{id}(id=${o.id})}"
